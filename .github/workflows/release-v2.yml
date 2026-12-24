@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   publish:
-    if: github.repository == 'nizamparkerz/NixSync' && github.event.before == '67692364ee3dd7945f0e55d7b222b39474994aee'
+    if: github.repository == 'nizamparkerz/NixSync' && github.event.before == '5b0e1769a8a544def453895a1758038cb4718c0e'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -21,8 +21,8 @@ jobs:
         run: |
           set -euo pipefail
           for asset in NixSync-2.0.apk NixSync-2.0-Installer.zip SHA256SUMS; do
-            gh api -H 'Accept: application/vnd.github.raw+json' \
-              "repos/$GH_REPO/contents/downloads/$asset?ref=$GITHUB_SHA" > "$asset"
+            gh api "repos/$GH_REPO/contents/downloads/$asset?ref=$GITHUB_SHA" \
+              --jq '.content' | base64 --decode > "$asset"
           done
           echo '17b6a68aeb62c3398c9ad0d91eeaf9c6a57fbba760b67b17997444657a3cd54e  NixSync-2.0.apk' | sha256sum -c -
           echo '6ed58960e211fc1021289d68978d7844b58c1e82bd9f5dc90b1ae374732c591a  NixSync-2.0-Installer.zip' | sha256sum -c -
