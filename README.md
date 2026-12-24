@@ -1,7 +1,7 @@
 
 # NixSync
 
-![Version](https://img.shields.io/badge/Version-2.0-blue)
+![Version](https://img.shields.io/badge/Version-3.0-blue)
 ![Android](https://img.shields.io/badge/Android-12%2B-green)
 ![Downloads](https://img.shields.io/github/downloads/nizamparkerz/NixSync/total)
 
@@ -10,32 +10,30 @@ Sync up to **eight RGB lights** with music, movies or a colour you choose. Mix W
 NixSync runs on Android 12 and later. It sends lighting commands directly to your devices over your local network or Bluetooth.
 
 <p align="center">
-  <a href="https://github.com/nizamparkerz/NixSync/releases/download/v2.0/NixSync-2.0.apk">
+  <a href="https://github.com/nizamparkerz/NixSync/releases/download/v3.0/NixSync-3.0.apk">
     <img src="https://img.shields.io/badge/DOWNLOAD%20APK-238636?style=for-the-badge&logo=android&logoColor=white" alt="Download NixSync APK" width="250">
   </a>
 </p>
 
 <p align="center">
-  <b>Version 2.0 · Android 12+</b><br>
-  <a href="https://github.com/nizamparkerz/NixSync/releases/download/v2.0/NixSync-2.0-Installer.zip">ZIP installer</a> ·
-  <a href="https://github.com/nizamparkerz/NixSync/releases/download/v2.0/SHA256SUMS">SHA-256 checksums</a> ·
-  <a href="https://github.com/nizamparkerz/NixSync/releases/tag/v1.2">Previous version</a>
+  <a href="https://github.com/nizamparkerz/NixSync/releases"><strong>Releases</strong></a> &nbsp;·&nbsp;
+  <a href="CHANGELOG.md"><strong>Changelog</strong></a>
 </p>
 
 <p align="center">
-  <img src="docs/colour.png" width="23%" alt="Colour wheel and brightness controls">
-  <img src="docs/lights.png" width="23%" alt="Magic Home, WLED and ELK-BLEDOM in one group">
-  <img src="docs/music.png" width="23%" alt="Music sync with earphones">
-  <img src="docs/screen.png" width="23%" alt="Screen sync">
+  <img src="https://raw.githubusercontent.com/nizamparkerz/NixSync/v3.0/docs/colour.png" width="23%" alt="Colour wheel and brightness controls">
+  <img src="https://raw.githubusercontent.com/nizamparkerz/NixSync/v3.0/docs/lights.png" width="23%" alt="Magic Home, WLED and ELK-BLEDOM in one group">
+  <img src="https://raw.githubusercontent.com/nizamparkerz/NixSync/v3.0/docs/music.png" width="23%" alt="Music sync with earphones">
+  <img src="https://raw.githubusercontent.com/nizamparkerz/NixSync/v3.0/docs/screen.png" width="23%" alt="Screen sync">
 </p>
 
-## What’s new in V2
+## Voice control in v3.0
 
-- Add up to eight lights to one group. Power, brightness, colour, music and screen controls apply to the group.
-- Choose a controller family by IP or find compatible lights on Wi-Fi and Bluetooth.
-- Each light has its own output queue. A slow light skips intermediate colours while faster ones keep updating.
-- Run **Chase** on compatible WLED strips. The 22 whole-light effects and ten music effects are still available.
-- Install the signed APK over the official v1.2 build to keep your preferences. If you download the ZIP, extract it first and open the APK inside.
+1. [Connect your lights](#first-connection), tap **Done**, then choose **Voice → Set up voice**. This saves the group on your phone and enables **Listen on open**.
+2. Unlock your phone and try **“Hey Google, open NixSync.”** When Android shows the speech prompt, say **“blue at 40 percent”**, **“lights off”** or **“sunset”**.
+3. To speak while the app is open, tap **Voice → Speak now**. Stop **Room mic** first. A power or colour command ends active sync.
+
+Assistant or Gemini opens the app. Android’s speech service handles one English command at a time. Launch support varies by phone, and this feature does not pair lights with Google Home.
 
 ## First connection
 
@@ -105,13 +103,15 @@ On a single Magic Home 0x33, choose **Run from phone** and leave NixSync visible
 - Screen mode samples small frames in memory.
 - Device audio uses Android playback capture.
 - Room mic listens only when selected.
-- Audio and screen images are never saved or uploaded.
+- NixSync processes music and screen samples in memory. It does not save or upload them.
+- Android’s speech service may process voice audio online. NixSync does not store voice recordings or transcripts.
 - Devices receive local discovery, status and lighting commands. Use a trusted local network.
-- Control preferences, the last working IP and its profile stay on the phone. Rebuild your group after a fresh app launch.
+- Preferences and saved light addresses stay on the phone. Voice commands use connected lights first. If none are connected, NixSync tries the saved group. Use **Voice → Forget group and disable voice launch** to clear the group.
+- The optional **Nix On** and **Nix Off** launcher icons can also be opened by other apps while your phone is unlocked.
 
 ## Build and test
 
-Open the repository root in Android Studio.
+For the voice build, check out the [v3.0 source](https://github.com/nizamparkerz/NixSync/tree/v3.0) and open the project root in Android Studio. The app code on `main` is v2.0.
 
 ### Requirements
 
@@ -148,6 +148,7 @@ sh test/run.sh
 
 The standalone tests cover the following behaviour.
 
+- English voice commands, brightness limits and saved group validation in v3.0
 - Audio filtering
 - Stereo mixing
 - Screen colour sampling
@@ -158,7 +159,7 @@ The standalone tests cover the following behaviour.
 - Packet validation
 - Recovery after a simulated controller closes its socket
 
-Android sharing prompts and controller firmware need device testing.
+Assistant launches, speech recognition, Android sharing prompts and controller firmware need device testing.
 
 The screenshots above show the bundled interface with simulated controller data.
 
