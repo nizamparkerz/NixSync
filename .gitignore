@@ -1,0 +1,31 @@
+# Android and Gradle
+.gradle/
+.idea/
+*.iml
+local.properties
+**/build/
+out/
+captures/
+.externalNativeBuild/
+.cxx/
+*.idsig
+*.apk
+!downloads/NixSync-1.2.apk
+*.aab
+
+# Signing material and local configuration
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+*.pass
+.pass
+.env
+.env.*
+keystore.properties
+signing.properties
+
+.DS_Store
+Thumbs.db
