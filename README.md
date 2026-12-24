@@ -1,66 +1,220 @@
-# NixSync
 
-Match a Magic Home RGB strip to a film, music or a colour you choose. NixSync runs on Android 12 and later, and sends commands over your local network.
+# NixSync | Magic Home RGB Music & Screen Sync
 
-**Version 1.2** · [Download APK](downloads/NixSync-1.2.apk?raw=true) · [ZIP installer](downloads/NixSync-1.2-Installer.zip?raw=true) · [SHA-256 checksums](downloads/SHA256SUMS)
+![Version](https://img.shields.io/badge/Version-1.2-blue)
+![Android](https://img.shields.io/badge/Android-12%2B-green)
+![Magic Home](https://img.shields.io/badge/Magic%20Home-Compatible-orange)
+![GitHub Downloads](https://img.shields.io/github/downloads/nizamparkerz/NixSync/total)
 
-<p>
-  <img src="docs/colour.png" width="30%" alt="Colour wheel with brightness and power controls">
-  <img src="docs/music.png" width="30%" alt="Music controls for device audio and earphones">
-  <img src="docs/screen.png" width="30%" alt="Screen glow in Average mode">
+**Turn your RGB LED strip into an immersive music and movie lighting experience.**
+
+NixSync is an Android application designed for compatible Magic Home Wi-Fi RGB LED controllers. Synchronize your LED strip with music, movies, screen colours or your favourite lighting effects over your local network.
+
+Developed by **Nizamudheen TP (Nix)**.
+
+## 📥 Download
+
+[Download NixSync v1.2](https://github.com/nizamparkerz/NixSync/releases/latest)
+
+Download the APK from the release Assets section and install it on your Android device.
+
+**Minimum requirement:** Android 12 or later.
+
+## 📱 Screenshots
+
+<p align="center">
+  <img src="docs/colour.png" width="30%" alt="Magic Home RGB colour control">
+  <img src="docs/music.png" width="30%" alt="Magic Home LED music synchronization">
+  <img src="docs/screen.png" width="30%" alt="Magic Home screen and movie synchronization">
 </p>
 
-## First connection
+## ✨ Features
 
-1. Power the controller and close Magic Home. Join the controller’s Wi-Fi, or use the network or phone hotspot it already knows. Keep the direct Wi-Fi connection if Android warns that it has no internet access.
-2. Open **Connect strip → Find on Wi-Fi** and choose the controller. If discovery fails, enter its local IP address under **Connect by IP**.
-3. Connecting turns the light on in your saved colour. Use **Test mint** to confirm control, then tap **Done**.
+- Real-time music synchronization
+- Screen colour and movie synchronization
+- Device audio capture with wired and Bluetooth earphones
+- Room microphone music detection
+- Custom RGB colour wheel
+- 22 lighting effects
+- 10 music-reactive effects
+- Adjustable brightness and transition speed
+- Automatic Wi-Fi controller discovery
+- Manual IP connection
+- Local network and phone hotspot support
+- Experimental LEDnetWF Bluetooth support
+- Music and screen preview without connecting a light
 
-The Wi-Fi protocol targets Magic Home model `0x33`. The four-wire RGB strip changes colour as one unit. Moving trails require an addressable strip. The app includes experimental Bluetooth support for LEDnetWF-style controllers.
+## 🔌 Supported Controllers
 
-## Choose a mode
+NixSync primarily targets Magic Home Wi-Fi RGB controllers using model `0x33`.
 
-| Mode | What it does |
+Standard four-wire RGB LED strips change colour as a single unit. Individual LED animations and moving trails require addressable LED strips.
+
+Compatibility with other Magic Home controller models is not guaranteed.
+
+## 🚀 First Connection
+
+1. Power on your LED controller.
+2. Close the Magic Home application.
+3. Connect to the controller's Wi-Fi or its existing local network.
+4. If Android reports no internet access, keep the Wi-Fi connection active.
+5. Open NixSync.
+6. Select **Connect strip → Find on Wi-Fi**.
+7. Choose your LED controller.
+8. Use **Test mint** to verify the connection.
+9. Tap **Done**.
+
+If automatic discovery fails, use **Connect by IP** and enter the controller's local IP address.
+
+Connecting restores your saved colour.
+
+## 🎨 Lighting Modes
+
+| Mode | Description |
 | --- | --- |
-| Colour | Drag the wheel, tap one of eight swatches or adjust brightness. **On** restores the saved colour. **Off** stops active sync. |
-| Effects | Scroll through 22 effects. Adjust speed and brightness. Twelve fades can run on the controller. Keep NixSync open for phone effects such as Candle, Custom fade and Deep ocean. |
-| Music | Choose **Device audio** for wired or Bluetooth earphones. Try one of ten effects, including Bass pulse and Stereo tint. Use **Room mic** for music on speakers. |
-| Screen | **Dominant** follows a prominent colour while **Average** blends the scene. Choose transition speed and brightness, start sync, then share the app you want to watch. |
+| Colour | RGB colour wheel, eight colour swatches, brightness and power control. |
+| Effects | 22 lighting effects with adjustable speed and brightness. |
+| Music | 10 audio-reactive effects, including Bass pulse and Stereo tint. |
+| Screen | Synchronize LED colours with movies, videos and screen content. |
 
-Music and Screen support **Start preview** before connecting a light. Stop from the app or its notification.
+### Colour Mode
 
-## Troubleshooting
+Choose a custom RGB colour, select a preset or adjust brightness.
 
-- **The controller was found but won’t connect.** Close Magic Home and make sure the phone can still reach the light over Wi-Fi. The app checks the model on connection and retries after a broken socket. If the IP changes, find the strip again.
-- **The audio meter stays flat.** Some players block Android playback capture. Try another track or player. A room mic needs audible speakers.
-- **The screen turns dark.** Protected video can appear black to screen sharing. Select a different video or check that the chosen app is visible. Android may stop sharing when the phone locks.
-- **A fade has no effect.** Choose **Run from phone** and leave NixSync visible.
+**On** restores your saved colour. **Off** stops active synchronization.
 
-## Privacy
+### Effects Mode
 
-Screen mode samples small frames in memory. Device audio uses Android playback capture. Room mic listens only when selected. Audio and screen images are never saved or uploaded. The strip receives light commands. The app remembers control preferences and the last working IP on the phone. This personal build includes a controller suffix as a pairing hint.
+Choose from 22 lighting effects.
 
-## Build and test
+Twelve fades can run directly on the controller. Phone-generated effects such as Candle, Custom fade and Deep ocean require NixSync to remain open.
 
-Open the repository root in Android Studio. Use JDK 17, Android SDK 35, Build Tools 35.0.0 and an installed Gradle 8.9. The repository does not include a Gradle wrapper.
+### Music Mode
+
+Choose between:
+
+- **Device audio:** Capture supported internal audio while using wired or Bluetooth earphones.
+- **Room mic:** React to music playing through speakers.
+
+Some Android media applications may restrict internal audio capture.
+
+### Screen Mode
+
+- **Dominant:** Follows a prominent screen colour.
+- **Average:** Blends the colours of the scene.
+
+Adjust brightness and transition speed, start synchronization and select the application you want to share.
+
+Music and Screen modes support **Start preview** without connecting an LED controller.
+
+Stop synchronization from the application or its notification.
+
+## 🛠️ Troubleshooting
+
+### Controller found but not connecting
+
+Close Magic Home and confirm that your phone and controller can communicate over Wi-Fi.
+
+NixSync checks the controller model and retries after a broken socket.
+
+If the controller's IP address changes, discover it again.
+
+### Audio meter not responding
+
+Some media players block Android playback capture.
+
+Try another track or application. Alternatively, use Room mic with audible speakers.
+
+### Screen synchronization appears black
+
+Protected video content may appear black during Android screen sharing.
+
+Try another video or application. Screen sharing may also stop when your phone locks.
+
+### Lighting effects not working
+
+Select **Run from phone** and keep NixSync visible.
+
+## 🔒 Privacy
+
+- Screen frames are sampled in memory.
+- Internal audio uses Android playback capture.
+- Microphone access is used only when Room mic is selected.
+- Audio recordings and screen images are not saved or uploaded.
+- The LED controller receives lighting commands.
+- Control preferences and the last working IP address are stored locally.
+
+## 💻 Build from Source
+
+Open the repository root in Android Studio.
+
+### Requirements
+
+- JDK 17
+- Android SDK 35
+- Android Build Tools 35.0.0
+- Gradle 8.9
+
+The repository does not include a Gradle wrapper.
+
+Build the debug APK:
 
 ```sh
 gradle :app:assembleDebug
 ```
 
-The debug APK appears in `app/build/outputs/apk/debug/`. The signed installer under `downloads/` uses a separate signing key. Android requires the same signing certificate for an in-place update. The private key is kept out of this repository.
+Output location:
 
-Run the standalone tests from the project root with a JDK and a POSIX shell.
+```text
+app/build/outputs/apk/debug/
+```
+
+The signed release uses a separate signing key. Android requires matching signing certificates for in-place application updates.
+
+The private signing key is not included in the repository.
+
+## 🧪 Testing
+
+Run the standalone tests using a JDK and POSIX shell:
 
 ```sh
 sh test/run.sh
 ```
 
-These checks exercise audio filtering and stereo mixing, screen colour sampling, effect generation, packet validation and recovery after a simulated controller closes its socket. Android sharing prompts and controller firmware need device testing. The screenshots above show the bundled interface with simulated controller data.
+Tests cover:
 
-## References
+- Audio filtering
+- Stereo mixing
+- Screen colour sampling
+- Lighting effect generation
+- Packet validation
+- Controller connection recovery
 
-- [Magic Home Wi-Fi protocol and model data](https://github.com/lightinglibs/flux_led)
+Android screen-sharing permissions and controller firmware compatibility require physical device testing.
+
+The screenshots show the bundled interface using simulated controller data.
+
+## 📚 References
+
+- [Magic Home Wi-Fi protocol](https://github.com/lightinglibs/flux_led)
 - [LEDnetWF Bluetooth protocol](https://github.com/8none1/lednetwf_ble)
 - [Android playback capture](https://developer.android.com/media/platform/av-capture)
 - [Android media projection](https://developer.android.com/media/grow/media-projection)
+
+## ⭐ Support
+
+If you find NixSync useful, consider starring this repository.
+
+Report bugs and suggest improvements through [GitHub Issues](https://github.com/nizamparkerz/NixSync/issues).
+
+## 👨‍💻 Developer
+
+**Nizamudheen TP (Nix)**
+
+[GitHub Profile](https://github.com/nizamparkerz)
+
+NixSync is an independent project and is not affiliated with Magic Home.
+
+---
+
+Magic Home RGB LED Controller | Android Music Sync | Wi-Fi LED Strip | Screen Sync | Audio Reactive Lighting | RGB Controller
