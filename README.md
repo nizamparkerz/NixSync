@@ -10,15 +10,15 @@ Sync up to **eight RGB lights** with music, movies or a colour you choose. Mix W
 NixSync runs on Android 12 and later. It sends lighting commands directly to your devices over your local network or Bluetooth.
 
 <p align="center">
-  <a href="https://github.com/nizamparkerz/NixSync/raw/refs/heads/main/downloads/NixSync-2.0.apk">
+  <a href="https://github.com/nizamparkerz/NixSync/releases/download/v2.0/NixSync-2.0.apk">
     <img src="https://img.shields.io/badge/DOWNLOAD%20APK-238636?style=for-the-badge&logo=android&logoColor=white" alt="Download NixSync APK" width="250">
   </a>
 </p>
 
 <p align="center">
   <b>Version 2.0 · Android 12+</b><br>
-  <a href="https://github.com/nizamparkerz/NixSync/raw/refs/heads/main/downloads/NixSync-2.0-Installer.zip">ZIP installer</a> ·
-  <a href="downloads/SHA256SUMS">SHA-256 checksums</a> ·
+  <a href="https://github.com/nizamparkerz/NixSync/releases/download/v2.0/NixSync-2.0-Installer.zip">ZIP installer</a> ·
+  <a href="https://github.com/nizamparkerz/NixSync/releases/download/v2.0/SHA256SUMS">SHA-256 checksums</a> ·
   <a href="https://github.com/nizamparkerz/NixSync/releases/tag/v1.2">Previous version</a>
 </p>
 
