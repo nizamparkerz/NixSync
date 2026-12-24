@@ -4,7 +4,7 @@ import java.net.*;
 import java.util.*;
 import java.nio.charset.StandardCharsets;
 
-// Magic Home 0x33 RGB controller. Each command affects the entire strip.
+// Magic Home RGB controllers. Each command affects the entire strip.
 final class Wire {
     static byte[] packet(int... bytes){
         byte[] data=new byte[bytes.length+1];int check=0;
@@ -13,6 +13,22 @@ final class Wire {
     }
     static byte[] wifi(int c,boolean steady){
         return packet(steady?0x31:0x41,c>>16,c>>8&255,c&255,0,0,15);
+    }
+    static byte[] magic(int model,int c,boolean steady){
+        int op=steady?0x31:0x41,r=c>>16,g=c>>8&255,b=c&255;
+        switch(model){
+        case 0x33:case 0x04:case 0x08:return wifi(c,steady);
+        case 0x06:return packet(op,r,g,b,0,240,15);
+        case 0x07:return packet(op,r,g,b,0,0,240,15);
+        case 0x25:return packet(op,r,g,b,0,0,0,15);
+        default:throw new IllegalArgumentException();
+        }
+    }
+    static byte[] transientCommand(byte[] saved){
+        if(saved[0]!=0x31)return saved;
+        byte[] cmd=saved.clone();
+        cmd[0]=0x41;cmd[cmd.length-1]+=16;
+        return cmd;
     }
     static byte[] bluetooth(int seq,byte[] data){
         byte[] out=new byte[data.length+8];
@@ -85,7 +101,7 @@ final class Wire {
     }
     static final class WrongModel extends IOException{
         private static final long serialVersionUID=1L;
-        WrongModel(int model){super("Found model "+Integer.toHexString(model)+". Select your 33 RGB strip.");}
+        WrongModel(int model){super("Magic Home model 0x"+Integer.toHexString(model)+" is not supported.");}
     }
     static String failure(IOException e,boolean opened,boolean bound,String ip){
         String who=(bound?"Wi-Fi":"Local")+" · "+ip+" · ";
@@ -98,7 +114,7 @@ final class Wire {
         if(e instanceof ConnectException)return who+"Port 5577 refused the connection. Close Magic Home, power the controller off and on once, then retry.";
         return who+"No route to the controller. Check your Wi-Fi or hotspot and retry.";
     }
-    static void handshake(Socket s)throws IOException{
+    static int handshake(Socket s)throws IOException{
         s.getOutputStream().write(packet(129,138,139));
         InputStream in=s.getInputStream();
         byte[] frame=new byte[14];int n=0;
@@ -114,7 +130,7 @@ final class Wire {
                 if(n==0&&b!=129)continue;
                 frame[n++]=(byte)b;
                 if(n==14){
-                    try{verify(frame);return;}
+                    try{verify(frame);return frame[1]&255;}
                     catch(WrongModel e){throw e;}
                     catch(IOException bad){
                         int j=1;while(j<14&&(frame[j]&255)!=129)j++;
@@ -129,6 +145,6 @@ final class Wire {
         if(state.length!=14||(state[0]&255)!=129)throw new IOException("Unexpected controller response.");
         int sum=0;for(int i=0;i<13;i++)sum+=state[i];
         if((byte)sum!=state[13])throw new IOException("Incomplete status. Reconnect.");
-        if(state[1]!=0x33)throw new WrongModel(state[1]&255);
+        try{magic(state[1]&255,0,false);}catch(IllegalArgumentException e){throw new WrongModel(state[1]&255);}
     }
 }

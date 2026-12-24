@@ -19,7 +19,7 @@ public class Main extends Activity {
     static int steady(){return Signal.scale(colour,light/100.0);}
     static final java.util.concurrent.atomic.AtomicInteger revision=new java.util.concurrent.atomic.AtomicInteger();
 
-    static volatile List<String> choices=Collections.emptyList();
+    static volatile List<Discovery.Choice> choices=Collections.emptyList();
     final String btScan=Manifest.permission.BLUETOOTH_SCAN,btConnect=Manifest.permission.BLUETOOTH_CONNECT;
     final String record=Manifest.permission.RECORD_AUDIO,notifyPermission="android.permission.POST_NOTIFICATIONS";
     public void onCreate(Bundle b){
@@ -59,7 +59,10 @@ public class Main extends Activity {
     public void onPause(){Link.visible=false;if(web!=null)web.onPause();super.onPause();}
     public void onDestroy(){
         if(web!=null){web.removeJavascriptInterface("Nix");web.destroy();}
-        if(isFinishing()&&!Music.running){Link x=Link.current;if(x!=null)Link.io.execute(()->{if(!Music.running)x.close();});}
+        if(isFinishing()&&!Music.running)Link.io.execute(()->{
+            Link x=Link.current;
+            if(x!=null&&!Music.running&&!Link.visible)x.close();
+        });
         super.onDestroy();
     }
     boolean allowed(String perm){return checkSelfPermission(perm)==0;}
@@ -69,36 +72,50 @@ public class Main extends Activity {
             requestPermissions(new String[]{btConnect,btScan},51);return;
         }
         busy=true;choices=Collections.emptyList();Music.tip="";
-        Link.status=bt?"Looking for nearby LED controllers…":"Looking for Magic Home on this network…";
+        Link.status=bt?"Looking for nearby LED controllers…":"Looking for lights on your Wi-Fi or hotspot…";
         Context ctx=getApplicationContext();
         Link.io.execute(()->{
             try{
-                choices=bt?Link.nearby(ctx):WifiPath.discover(ctx);
-                Link.status=choices.isEmpty()?(bt?"Nothing found. Power the strip, close Magic Home and retry nearby.":"Nothing found. Check the hotspot or enter the light’s IP."):"Tap your controller below.";
+                List<Discovery.Choice> results=bt?Lamp.nearby(ctx):new Discovery().scan(ctx);
+                Link group=Link.current;
+                if(group!=null)results.removeIf(item->group.contains(item.address));
+                choices=results;
+                Link.status=choices.isEmpty()?(bt?"No new lights. Close the other lighting app and try nearby.":"No new lights. Try a local IP below."):"Tap a light to add it and apply your saved colour.";
             }catch(Exception e){Link.status=bt?"Check Bluetooth and Nearby devices permission.":"Check the local Wi-Fi or hotspot.";}
             finally{busy=false;}
         });
     }
-    void connect(String address){
+    void connect(Discovery.Choice choice){
         if(busy||Music.running)return;
-        if(!Wire.local(address)&&!android.bluetooth.BluetoothAdapter.checkBluetoothAddress(address)){
+        String address=choice.address;
+        if(choice.kind.ble?!android.bluetooth.BluetoothAdapter.checkBluetoothAddress(address):
+            !Wire.local(address)||address.endsWith(".255")||address.endsWith(".0")){
             Link.status="Enter the light’s local IP, like 192.168.43.12.";return;
         }
-        busy=true;Music.tip="";Link.status="Connecting to the strip…";
+        busy=true;Music.tip="";Link.status="Checking "+choice.kind.title+"…";
         Context ctx=getApplicationContext();
         Link.io.execute(()->{
-            Link l=new Link(address);
+            Link group=Link.current==null?new Link():Link.current;
+            if(group.contains(address)){Link.status="This light is already connected.";busy=false;return;}
+            if(group.lamps.size()>=Link.LIMIT){Link.status="Remove a light to add another.";busy=false;return;}
+            Lamp lamp=new Lamp(group,choice);
             try{
-                if(Link.current!=null)Link.current.close();
-                l.open(ctx);Link.current=l;
-                Link.status=l.radio?"Bluetooth linked. Check the test colour.":"RGB 33 detected. Check the test colour.";
-                if(!l.radio)prefs.edit().putString("ip",address).apply();
-                l.paint(steady(),false);choices=Collections.emptyList();
-                Link.status="Connected. Your saved colour was sent.";
+                lamp.open(ctx);
+                int colour=steady();
+                lamp.initial(colour);
+                // Pairing is transactional. A failed test leaves all existing lights alone.
+                group.paint(colour,false);group.add(lamp);
+                if(!choice.kind.ble)prefs.edit().putString("ip",address).putString("family",choice.kind.name()).apply();
+                List<Discovery.Choice> remaining=new ArrayList<>(choices);
+                remaining.removeIf(item->item.address.equals(address));choices=remaining;
+                Link.status=lamp.title()+" linked. Check the colour, then add another or tap Done.";
             }catch(Exception e){
-                boolean linked=l==Link.current;l.close();
-                Link.status=linked?"Colour test failed. Reconnect.":l.radio?"Bluetooth unavailable. Close Magic Home or try Wi-Fi.":
-                    (e instanceof IOException&&e.getMessage()!=null?e.getMessage():"Cannot access the local network. Check Wi-Fi and retry.");
+                lamp.close();
+                if(choice.kind==Family.MAGIC&&e instanceof IOException&&e.getMessage()!=null)
+                    Link.status=e.getMessage();
+                else if(choice.kind.ble)Link.status="Bluetooth link failed. Close the other app and check the controller type.";
+                else if(choice.kind==Family.YEELIGHT)Link.status="Yeelight needs LAN control and Music mode on the same network.";
+                else Link.status="No compatible "+choice.kind.title+" response. Check local control, model and IP.";
             }finally{busy=false;}
         });
     }
@@ -138,8 +155,18 @@ public class Main extends Activity {
             JSONObject j=new JSONObject();
             try{
                 Link l=Link.current;boolean ok=l!=null&&l.active();
-                j.put("status",Link.status).put("items",new JSONArray(choices)).put("busy",busy)
-                    .put("retrying",ok&&l.retrying).put("connected",ok).put("radio",ok&&l.radio).put("address",ok?l.address:"")
+                JSONArray list=new JSONArray(),items=new JSONArray();
+                boolean retrying=false,lednet=false;
+                if(l!=null)for(Lamp lamp:l.lamps){
+                    list.put(new JSONObject().put("name",lamp.title()).put("address",lamp.address)
+                        .put("ble",lamp.kind.ble).put("retry",lamp.retrying));
+                    retrying|=lamp.retrying;lednet|=lamp.kind==Family.LEDNET;
+                }
+                for(Discovery.Choice item:choices)items.put(item.label);
+                j.put("status",Link.status).put("items",items).put("busy",busy)
+                    .put("retrying",retrying).put("connected",ok).put("lednet",lednet).put("lamps",list)
+                    .put("nativeFades",ok&&l.nativeFades()).put("chase",ok&&l.chase())
+                    .put("limit",Link.LIMIT).put("family",prefs.getString("family","MAGIC"))
                     .put("ip",prefs.getString("ip","")).put("compact",Link.compact)
                     .put("source",Music.source).put("speed",Music.speed).put("dominant",Music.dominant).put("playing",Music.running).put("mic",Music.mic).put("preview",Music.preview)
                     .put("note",Music.tip).put("meter",Music.meter).put("rgb",Music.liveRGB)
@@ -150,11 +177,23 @@ public class Main extends Activity {
             return j.toString();
         }
         @JavascriptInterface public void scan(boolean bluetooth){runOnUiThread(()->find(bluetooth));}
-        @JavascriptInterface public void pick(int index,String ip){
+        @JavascriptInterface public void pick(int index,String ip,String profile){
             runOnUiThread(()->{
-                List<String> now=choices;
-                if(index>=0&&index<now.size())connect(now.get(index).substring(now.get(index).lastIndexOf(" · ")+3));
-                else if(index==-1)connect(ip.trim());
+                List<Discovery.Choice> now=choices;
+                if(index>=0&&index<now.size()&&now.get(index).label.equals(ip))connect(now.get(index));
+                else if(index==-1){
+                    for(Family kind:Family.values())if(!kind.ble&&kind.name().equals(profile)){
+                        connect(new Discovery.Choice(kind,ip.trim(),""));return;
+                    }
+                }
+            });
+        }
+        @JavascriptInterface public void remove(String address){
+            runOnUiThread(()->{
+                if(busy||Music.running)return;
+                Link group=Link.current;if(group==null)return;
+                busy=true;
+                Link.io.execute(()->{try{group.remove(address);}finally{busy=false;}});
             });
         }
         @JavascriptInterface public void set(int m,int h,int gain,int light,boolean compact){
@@ -163,19 +202,18 @@ public class Main extends Activity {
             prefs.edit().putInt("mode",m).putInt("hue",h).putInt("gain",gain).putInt("brightness",light).putBoolean("compact",compact).apply();
         }
         @JavascriptInterface public void manual(int rgb,int level,int fx,int speed,int other,boolean soft){
-            if(rgb<0||rgb>0xffffff||other<0||other>0xffffff||level<1||level>100||fx< -1||fx>21||speed<1||speed>100||Music.running||busy)return;
+            if(rgb<0||rgb>0xffffff||other<0||other>0xffffff||level<1||level>100||fx< -1||fx>22||speed<1||speed>100||Music.running||busy)return;
             colour=rgb;light=level;
             SharedPreferences.Editor editor=prefs.edit().putInt("colour",rgb).putInt("light",level);
-            if(fx>=0)editor.putInt("scene",fx).putInt("other",other).putBoolean("soft",soft).putInt("rate",speed);
+            if(fx>=0&&fx<22)editor.putInt("scene",fx).putInt("other",other).putBoolean("soft",soft).putInt("rate",speed);
             editor.apply();
             Link l=Link.current;int version=revision.incrementAndGet();
             if(l==null)return;
             Link.io.execute(()->{
                 if(version!=revision.get()||l!=Link.current||Music.running||busy)return;
-                try{
-                    if(fx<0){l.paint(Signal.scale(rgb,level/100.0),false);Link.status="Colour sent.";}
-                    else l.effect(new Scenes(fx,rgb,other,speed,level),soft);
-                }catch(Exception e){l.problem(e);}
+                if(fx==22){l.chase(Signal.scale(rgb,level/100.0),speed);}
+                else if(fx<0){l.paint(Signal.scale(rgb,level/100.0),false);Link.status="Colour sent.";}
+                else l.effect(new Scenes(fx,rgb,other,speed,level),soft);
             });
         }
         @JavascriptInterface public void action(int a){
@@ -193,12 +231,12 @@ public class Main extends Activity {
                     try{
                         if(a==3){l.close();Link.status="Disconnected.";}
                         else if(a==2){l.power(false);Link.status="Light off. Tap Light on or choose a colour to wake it.";}
-                        else if(a==4){l.power(true);Thread.sleep(100);l.paint(steady(),false);Link.status="Light on. Saved colour sent.";}
+                        else if(a==4){l.power(true);l.paint(steady(),false);Link.status="Light on. Saved colour sent.";}
                         else{
                             l.paint(a==0?0x007353:steady(),a==1);
-                            Link.status=a==0?"Test sent. Did the strip turn mint green?":"Solid colour sent.";
+                            Link.status=a==0?"Test sent. Did all the lights turn mint green?":"Solid colour sent.";
                         }
-                    }catch(Exception e){l.problem(e);}finally{busy=false;}
+                    }finally{busy=false;}
                 });
             });
         }

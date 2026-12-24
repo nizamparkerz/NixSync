@@ -60,7 +60,7 @@ final class ScreenLight {
         public void run(){
             if(closed||!Music.running||session!=Music.session)return;
             if(!Music.preview&&(strip==null||!strip.active()||Link.current!=strip)){
-                Music.tip="Strip disconnected. Reconnect to resume.";owner.stopSelf();return;
+                Music.tip="Lights disconnected. Reconnect to resume.";owner.stopSelf();return;
             }
             ticks++;
             if(ready){

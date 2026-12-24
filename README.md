@@ -1,72 +1,74 @@
 
 # NixSync
 
-![Version](https://img.shields.io/badge/Version-1.2-blue)
+![Version](https://img.shields.io/badge/Version-2.0-blue)
 ![Android](https://img.shields.io/badge/Android-12%2B-green)
 ![Downloads](https://img.shields.io/github/downloads/nizamparkerz/NixSync/total)
 
-Synchronize your Magic Home RGB LED strip with music, movies, screen colours or your favourite lighting effects.
+Sync up to **eight RGB lights** with music, movies or a colour you choose. Mix Wi-Fi and Bluetooth controllers in one group.
 
-NixSync runs on Android 12 and later and sends lighting commands over your local network.
+NixSync runs on Android 12 and later. It sends lighting commands directly to your devices over your local network or Bluetooth.
 
 <p align="center">
-  <a href="https://github.com/nizamparkerz/NixSync/releases/download/v1.2/NixSync-1.2.apk">
+  <a href="https://github.com/nizamparkerz/NixSync/raw/refs/heads/main/downloads/NixSync-2.0.apk">
     <img src="https://img.shields.io/badge/DOWNLOAD%20APK-238636?style=for-the-badge&logo=android&logoColor=white" alt="Download NixSync APK" width="250">
   </a>
 </p>
 
 <p align="center">
-  <b>Version 1.2 · Android 12+</b>
+  <b>Version 2.0 · Android 12+</b><br>
+  <a href="https://github.com/nizamparkerz/NixSync/raw/refs/heads/main/downloads/NixSync-2.0-Installer.zip">ZIP installer</a> ·
+  <a href="downloads/SHA256SUMS">SHA-256 checksums</a> ·
+  <a href="https://github.com/nizamparkerz/NixSync/releases/tag/v1.2">Previous version</a>
 </p>
 
 <p align="center">
-  <img src="docs/colour.png" width="30%" alt="Magic Home RGB colour control">
-  <img src="docs/music.png" width="30%" alt="Magic Home music synchronization">
-  <img src="docs/screen.png" width="30%" alt="Magic Home screen and movie synchronization">
+  <img src="docs/colour.png" width="23%" alt="Colour wheel and brightness controls">
+  <img src="docs/lights.png" width="23%" alt="Magic Home, WLED and ELK-BLEDOM in one group">
+  <img src="docs/music.png" width="23%" alt="Music sync with earphones">
+  <img src="docs/screen.png" width="23%" alt="Screen sync">
 </p>
 
-## Features
+## What’s new in V2
 
-- Real-time music synchronization
-- Movie and screen colour synchronization
-- Internal audio capture with earphone support
-- Room microphone music detection
-- Custom RGB colour wheel
-- 22 lighting effects
-- 10 music-reactive effects
-- Adjustable brightness and transition speed
-- Automatic Wi-Fi controller discovery
-- Manual IP connection
-- Phone hotspot support
-- Experimental Bluetooth controller support
-- Music and screen preview without connecting a light
+- Add up to eight lights to one group. Power, brightness, colour, music and screen controls apply to the group.
+- Choose a controller family by IP or find compatible lights on Wi-Fi and Bluetooth.
+- Each light has its own output queue. A slow light skips intermediate colours while faster ones keep updating.
+- Run **Chase** on compatible WLED strips. The 22 whole-light effects and ten music effects are still available.
+- Install the signed APK over the official v1.2 build to keep your preferences. If you download the ZIP, extract it first and open the APK inside.
 
 ## First connection
 
-1. Power the controller and close Magic Home.
-2. Join the controller's Wi-Fi, or use the network or phone hotspot it already knows.
-3. Keep the direct Wi-Fi connection if Android warns that it has no internet access.
-4. Open **Connect strip → Find on Wi-Fi** and choose the controller.
-5. If discovery fails, enter its local IP address under **Connect by IP**.
-6. Connecting turns the light on in your saved colour.
-7. Use **Test mint** to confirm control, then tap **Done**.
+1. Set up your light in its own app, enable local control if needed, then close that app. For Wi-Fi lights, join the same network, your phone hotspot or the controller’s direct Wi-Fi. Stay connected if Android warns that the network has no internet.
+2. Open **Connect lights**. Choose **Find on Wi-Fi** or **Bluetooth**. If discovery misses a Wi-Fi device, choose its family under **Connect by IP**, enter its private IPv4 address and tap **Connect**.
+3. Tap a result to add it. Connecting turns the group on in your saved colour. Tap **Test mint** to check that each device responds.
+4. Tap **Add another light** to extend the group. Tap **Done** to start using it. Stop sync before changing the group. **Remove** disconnects one device and leaves its last colour in place.
 
 ## Supported controllers
 
-The Wi-Fi protocol targets Magic Home model `0x33`.
+| Controller | How to connect | Notes |
+| --- | --- | --- |
+| Magic Home Wi-Fi | Find on Wi-Fi or IP | RGB channels of models `0x04`, `0x06`, `0x07`, `0x08`, `0x25`, `0x33`. The app verifies the status packet before control. |
+| WLED | Find on Wi-Fi or IP | Local JSON API on port 80. Applies to selected segments. Chase appears for a WLED-only group when each device reports multiple LEDs and the effect slot. |
+| WiZ RGB | Find on Wi-Fi or IP | Enable local communication. Requires an RGB module. Low brightness may be limited. |
+| Govee | Find on Wi-Fi or IP | Requires a model with **LAN Control** enabled. Close apps using UDP port 4002. |
+| LIFX Colour | Find on Wi-Fi or IP | Standard LAN protocol on port 56700. Multi-zone lights receive a single colour. |
+| Yeelight RGB | Find on Wi-Fi or IP | Requires LAN control, Music mode and a network that allows the light to connect back to your phone. |
+| Shelly RGBW2 Gen 1 | IP only | Set Color mode first. Requires access to the local HTTP API without a password. |
+| LEDnetWF | Bluetooth | Try the alternate colour format if needed. |
+| ELK-BLEDOM | Bluetooth | Compatible DuoCo Strip models using FFF0/FFF3 or FFE5/FFE9. |
+| Triones | Bluetooth | Compatible HappyLighting, LEDBLE and related FFD5/FFD9 models. |
 
-The four-wire RGB strip changes colour as one unit. Moving trails require an addressable strip.
+V2 adds experimental profiles. Tests use simulated controllers. Firmware, radio coverage and network speed affect compatibility and timing. A discovery result alone does not confirm RGB support. Cloud-only lights, arbitrary Bluetooth devices and unlisted protocols cannot be controlled directly.
 
-The app includes experimental Bluetooth support for LEDnetWF-style controllers.
-
-Compatibility with other controller models is not guaranteed.
+A four-wire **+ R G B** strip changes as one unit. A moving trail needs addressable hardware. Joining two different direct Wi-Fi access points at once generally won’t work. Set up both lights on the same router or hotspot instead.
 
 ## Choose a mode
 
 | Mode | What it does |
 | --- | --- |
 | Colour | Drag the wheel, tap one of eight swatches or adjust brightness. **On** restores the saved colour. **Off** stops active sync. |
-| Effects | Scroll through 22 effects. Adjust speed and brightness. Twelve fades can run on the controller. Keep NixSync open for phone effects such as Candle, Custom fade and Deep ocean. |
+| Effects | Scroll through 22 effects. Adjust speed and brightness. A single Magic Home 0x33 can run twelve controller fades. Groups use phone effects. Keep NixSync open for phone effects such as Candle, Custom fade and Deep ocean. |
 | Music | Choose **Device audio** for wired or Bluetooth earphones. Try one of ten effects, including Bass pulse and Stereo tint. Use **Room mic** for music on speakers. |
 | Screen | **Dominant** follows a prominent colour while **Average** blends the scene. Choose transition speed and brightness, start sync, then share the app you want to watch. |
 
@@ -78,11 +80,7 @@ Stop synchronization from the app or its notification.
 
 ### The controller was found but won't connect
 
-Close Magic Home and make sure the phone can still reach the light over Wi-Fi.
-
-The app checks the model on connection and retries after a broken socket.
-
-If the IP changes, find the strip again.
+Check that the selected profile matches the light and that the local network allows communication between devices. Close the original lighting app and check the IP address again. Magic Home automatically retries a broken socket. If a Bluetooth device drops out, scan again.
 
 ### The audio meter stays flat
 
@@ -100,7 +98,7 @@ Android may stop sharing when the phone locks.
 
 ### A fade has no effect
 
-Choose **Run from phone** and leave NixSync visible.
+On a single Magic Home 0x33, choose **Run from phone** and leave NixSync visible. Other profiles automatically run the standard effects on the phone.
 
 ## Privacy
 
@@ -108,9 +106,8 @@ Choose **Run from phone** and leave NixSync visible.
 - Device audio uses Android playback capture.
 - Room mic listens only when selected.
 - Audio and screen images are never saved or uploaded.
-- The strip receives lighting commands.
-- Control preferences and the last working IP are stored locally on the phone.
-- This build includes a controller suffix as a pairing hint.
+- Devices receive local discovery, status and lighting commands. Use a trusted local network.
+- Control preferences, the last working IP and its profile stay on the phone. Rebuild your group after a fresh app launch.
 
 ## Build and test
 
@@ -125,19 +122,19 @@ Open the repository root in Android Studio.
 
 The repository does not include a Gradle wrapper.
 
-Build the debug APK:
+Run this command to build the debug APK.
 
 ```sh
 gradle :app:assembleDebug
 ```
 
-The debug APK appears in:
+The debug APK is written to this folder.
 
 ```text
 app/build/outputs/apk/debug/
 ```
 
-The signed APK available through GitHub Releases uses a separate signing key.
+The signed APK linked above uses a separate signing key.
 
 Android requires the same signing certificate for an in-place update. The private key is kept out of this repository.
 
@@ -149,12 +146,15 @@ Run the standalone tests from the project root with a JDK and a POSIX shell.
 sh test/run.sh
 ```
 
-These checks exercise:
+The standalone tests cover the following behaviour.
 
 - Audio filtering
 - Stereo mixing
 - Screen colour sampling
 - Effect generation
+- Magic Home, Bluetooth and LAN packet formats
+- HTTP replies, invalid responses and redirects
+- Eight output queues with a deliberately blocked light
 - Packet validation
 - Recovery after a simulated controller closes its socket
 
@@ -166,6 +166,14 @@ The screenshots above show the bundled interface with simulated controller data.
 
 - [Magic Home Wi-Fi protocol and model data](https://github.com/lightinglibs/flux_led)
 - [LEDnetWF Bluetooth protocol](https://github.com/8none1/lednetwf_ble)
+- [WLED JSON API](https://kno.wled.ge/interfaces/json-api/) and [effects](https://kno.wled.ge/features/effects/)
+- [WiZ local protocol](https://github.com/sbidy/pywizlight)
+- [Govee LAN API](https://app-h5.govee.com/user-manual/wlan-guide)
+- [LIFX LAN packets](https://lan.developer.lifx.com/docs/encoding-a-packet)
+- [Yeelight LAN specification](https://www.yeelight.com/download/Yeelight_Inter-Operation_Spec.pdf)
+- [Shelly Gen 1 API](https://shelly-api-docs.shelly.cloud/gen1/)
+- [ELK-BLEDOM format](https://github.com/muntahics/ELK-BLEDOM)
+- [Triones command reference](https://github.com/madhead/saberlight/blob/master/protocols/Triones/protocol.md)
 - [Android playback capture](https://developer.android.com/media/platform/av-capture)
 - [Android media projection](https://developer.android.com/media/grow/media-projection)
 
@@ -183,7 +191,7 @@ Developed by **Nizamudheen TP (Nix)**.
 
 [GitHub Profile](https://github.com/nizamparkerz)
 
-NixSync is an independent project and is not affiliated with Magic Home.
+NixSync is an independent project and is not affiliated with the listed manufacturers.
 
 ---
 

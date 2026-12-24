@@ -28,13 +28,13 @@ public final class CoreTest {
         try{Wire.verify(state);throw new AssertionError();}catch(IOException ok){}
         state[3]--;
         try{Wire.verify(Wire.packet(129,11,35,97,19,0,0,0,255,0,10,0,15));throw new AssertionError();}catch(IOException ok){}
-        String target="10.10.123.3";
-        InetAddress wifi=InetAddress.getByName("10.10.123.104");
+        String target="10.42.19.3";
+        InetAddress wifi=InetAddress.getByName("10.42.19.104");
         check(Wire.sameLan(wifi,24,target));
-        check(!Wire.sameLan(wifi,24,"10.10.124.3"));
+        check(!Wire.sameLan(wifi,24,"10.42.20.3"));
         check(!Wire.sameLan(wifi,0,target));
-        check(!Wire.sameLan(wifi,25,"10.10.123.150"));
-        check(Wire.sameLan(wifi,23,"10.10.122.3"));
+        check(!Wire.sameLan(wifi,25,"10.42.19.150"));
+        check(Wire.sameLan(wifi,23,"10.42.18.3"));
         check(!Wire.sameLan(InetAddress.getByName("::1"),24,target));
         check(Wire.failure(new SocketTimeoutException(),false,true,target).contains("5577 timed out"));
         check(Wire.failure(new SocketTimeoutException(),true,true,target).contains("status timed out"));

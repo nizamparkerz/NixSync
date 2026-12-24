@@ -92,9 +92,44 @@ header{padding-bottom:12px}#topbar{margin-bottom:12px;gap:8px}#topbar button{fon
 #music .effects button svg{flex:none}
 @media(max-width:355px){#music .effects button svg{display:none}}
 #headphones{margin-top:8px;color:#c5c9cf;font-size:12px}
+ .version{font:700 10px/1 system-ui;letter-spacing:.4px;background:#263422;color:var(--lime);padding:5px 6px;border-radius:7px}
+#devtext{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#device{min-width:0;gap:7px;padding:0 12px}
+.sheet{padding-top:10px}.sheet:before{content:"";display:block;background:#3d414b;margin:0 auto 13px;width:40px;height:4px;border-radius:8px}
+.sheet strong{font-size:14px;font-weight:620;color:#edf2e8}
+#status{font-size:13px;min-height:0;background:#20252a;border-radius:14px;padding:12px 14px;margin:14px 0;color:#e0e9e4}
+#status:empty{display:none}
+#testControls{padding-top:4px;border:0;margin:6px 0 0}
+#addr{padding:1px 13px;background:#1c2027;border-radius:16px;max-height:26dvh;overflow:auto}
+#addr .split{padding:7px 0}
+#addr .split+.split{border-top:1px solid #303540}
+#addr small{color:#acb3bf;display:block;font-size:12px;margin-top:2px;overflow-wrap:anywhere}
+#addr button{min-height:39px;background:none;color:#fcae9a;font-size:12px}
+#addr .dot{background:var(--lime);display:inline-block;margin:0 7px 1px 0}
+#addr .retry .dot{background:#f9b654}
+#testControls .pair{grid-template-columns:1fr 1fr 1fr 1fr;gap:6px}
+#testControls .pair button{min-width:0;padding:6px 3px;font-size:12px}
+#test{color:#66ecc3}#off{color:#ffb8a5}
+#setup .pair{gap:8px}#setup .pair button{padding:9px 6px}
+#setup .pair svg{width:17px;height:17px}
+#manual{margin-top:9px}
+#ip{font-size:15px;padding:12px}#manual button{background:#30412a;color:var(--lime)}
+#family{appearance:auto;color:white;border:1px solid #343741;border-radius:12px;padding:12px 10px;background:#1c2027;width:100%;font:inherit}
+#hint{min-height:38px}
+#profiles{margin-top:16px;border-top:1px solid #303540;padding-top:7px}
+#profiles summary{color:#d7dce3}
+#profiles p{line-height:1.5}
+#add{width:100%;color:var(--lime);background:#232f21}
+#finish{margin-top:12px}
+#found button{font-size:13px;justify-content:space-between;text-align:left;padding:12px}
+#found button:after{content:"+";font-size:19px;line-height:1;color:var(--lime)}
+#chase{margin:0 0 9px;width:100%;justify-content:flex-start;background:linear-gradient(96deg,#19383a,#20202b);color:#86eddd;border:1px solid #32615b}
+#chase.on{border-color:var(--lime);color:var(--lime)}
+#chase:before{content:"";width:41px;height:8px;background:linear-gradient(90deg,transparent,currentColor);border-radius:20px}
+@media(max-width:365px){.version{display:none}.sheet{padding-left:15px;padding-right:15px}#device{font-size:12px;gap:5px}#setup .pair svg{display:none}}
 </style></head><body>
-<main><header><div class="row logo"><svg viewBox="0 0 26 26"><path d="M2 11v4m5-9v14m6-17v20m6-15v10m5-7v4"/></svg>NixSync</div>
-<button id="device"><i class="dot"></i><span id="devtext">Connect strip</span><svg viewBox="0 0 24 24" style="width:15px"><path d="m9 6 6 6-6 6"/></svg></button></header>
+<main><header><div class="row logo"><svg viewBox="0 0 26 26"><path d="M2 11v4m5-9v14m6-17v20m6-15v10m5-7v4"/></svg>NixSync <span class="version">V2</span></div>
+<button id="device"><i class="dot"></i><span id="devtext">Connect lights</span><svg viewBox="0 0 24 24" style="width:15px"><path d="m9 6 6 6-6 6"/></svg></button></header>
 <div class="pair" id="topbar">
 <button id="pOn"><svg viewBox="0 0 24 24"><path d="M12 2v9M6.5 5.5a9 9 0 1 0 11 0"/></svg>On</button>
 <button id="pOff"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>Off</button></div>
@@ -106,7 +141,7 @@ header{padding-bottom:12px}#topbar{margin-bottom:12px;gap:8px}#topbar button{fon
 <div class="row" id="fixed"></div>
 </section>
 <section id="motion" hidden>
-<h2>Light effects <span class="small" style="float:right">22 effects · scroll for more ↓</span></h2><div id="choices"></div>
+<h2>Light effects <span class="small" style="float:right">22 effects · scroll for more ↓</span></h2><button id="chase" hidden>Chase · WLED</button><div id="choices"></div>
 <div id="custom" hidden><p>Fade from your saved colour to a second colour</p><div class="row" id="pairs"></div></div>
 <label id="fallback" class="row"><input id="soft" type="checkbox">Run from phone if the strip ignores presets</label>
 <p id="motionHelp"></p></section>
@@ -114,7 +149,7 @@ header{padding-bottom:12px}#topbar{margin-bottom:12px;gap:8px}#topbar button{fon
 <div id="ratebox" hidden><label class="split" for="rate">Effect speed<output id="rateout"></output></label><input type="range" id="rate" min="1" max="100"></div>
 <p id="homeHelp">Drag to change the light. Your last colour is saved for next time.</p>
 </div>
-<div id="music" hidden><div class="stage"><canvas id="scope"></canvas><div class="split"><span class="tag" id="tag">Effect preview</span><span class="small" id="readout">RGB 33</span></div><h1 id="title">Bass pulse</h1></div>
+<div id="music" hidden><div class="stage"><canvas id="scope"></canvas><div class="split"><span class="tag" id="tag">Effect preview</span><span class="small" id="readout">NixSync V2</span></div><h1 id="title">Bass pulse</h1></div>
 <h2 id="sourcehead">Audio source</h2><div class="segment" id="source">
 <button class="on"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>Device audio</button>
 <button><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg>Room mic</button>
@@ -134,35 +169,60 @@ header{padding-bottom:12px}#topbar{margin-bottom:12px;gap:8px}#topbar button{fon
 <div id="speedbox" hidden><label class="split" for="speed">Transition speed<output id="speedout"></output></label><input type="range" id="speed" min="0" max="100"></div>
 <div id="gainbox"><label class="split" for="gain">Sensitivity<output id="gainout"></output></label><input type="range" id="gain" min="0" max="100"></div>
 <p id="explain"></p><details><summary>Sharing &amp; privacy</summary>
-<p>Screen mode samples small frames from the app or screen you choose. Frames stay in memory on this phone. Only RGB colours go to the strip. Protected video may appear black. Choose one app to keep other apps private.</p>
+<p>Screen mode samples small frames from the app or screen you choose. Frames stay in memory on this phone. The lights only receive lighting commands. Protected video may appear black. Choose one app to keep other apps private.</p>
 <p>Device audio and Room mic use audio access. NixSync never saves or uploads screen images or audio.</p>
 <p>If the meter stays flat with YouTube or VXMusic, stop sync and choose Room mic. This uses sound around your phone, so play on speakers. Locking the phone can end Android sharing.</p>
 <p>Stop from the notification or here. Use lower brightness and Soft glow if you prefer gentler changes.</p></details></div>
 </main>
 <footer><div><div id="note"></div><button id="go"><svg viewBox="0 0 24 24"><path id="play" d="M6 3L21 12 6 21Z"/></svg><span id="buttonTitle">Start preview</span></button></div></footer>
-<div id="cover" hidden><section class="sheet" role="dialog" aria-label="Connect strip">
-<div class="split"><h1>Connect your strip</h1><button id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
-<p>Close Magic Home, then find <b>A92CF8</b>. Connecting applies your saved colour.</p>
-<div id="testControls" hidden><div id="addr"></div><div class="pair"><button id="test">Test mint</button><button id="solid">Solid colour</button><button id="on">Light on</button><button id="off">Light off</button></div>
-<label id="advanced" class="row" hidden><input type="checkbox" id="compact">Try alternate Bluetooth colour format</label>
-</div>
-<div id="status" role="status"></div><div id="found"></div>
+<div id="cover" hidden><section class="sheet" role="dialog" aria-label="Connect lights">
+<div class="split"><h1 id="sheetTitle">Connect lights</h1><button id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+<p id="intro">Add up to eight lights. They’ll follow the same colours, music and screen. Connecting turns them on in your saved colour.</p>
+<div id="testControls" hidden>
+<div id="addr"></div>
+<div class="pair"><button id="test">Test mint</button><button id="solid">Solid</button><button id="on">On</button><button id="off">Off</button></div>
+<label id="advanced" class="row" hidden><input type="checkbox" id="compact">Alternate LEDnetWF colour format</label></div>
+<div id="status" role="status"></div>
+<button id="add" hidden>＋ Add another light</button>
 <div id="setup">
-<div class="pair"><button class="primary" id="wifi">Find on Wi-Fi</button><button id="ble">Bluetooth</button></div>
-<p>Stay connected to the strip’s Wi-Fi even if Android says “No internet”. If the strip uses your hotspot, keep it on. Bluetooth is experimental and needs Nearby devices.</p>
-<h2>Connect by IP</h2>
-<form id="manual" class="row"><input id="ip" type="text" inputmode="url" placeholder="Controller IPv4 address" aria-label="Light IP address" maxlength="15"><button>Connect</button></form>
-<p>If discovery fails, check the connected devices in your hotspot settings or look for the local IP in Magic Home. A MAC address won’t work here.</p>
-</div>
-<button style="width:100%;margin-top:15px" id="unlink" hidden>Disconnect</button>
-<button style="width:100%;margin-top:10px" class="primary" id="done" hidden>Done</button>
-<p>NixSync 1.2 · Magic Home RGB · One colour across the strip</p>
+<div class="pair"><button class="primary" id="wifi"><svg viewBox="0 0 24 24"><path d="M2 8q10-9 20 0M5 12q7-7 14 0M8 16q4-4 8 0M12 20h.1"/></svg>Find on Wi-Fi</button><button id="ble"><svg viewBox="0 0 24 24"><path d="M6 6l12 12-6 4V2l6 4L6 18"/></svg>Bluetooth</button></div>
+<div id="found"></div>
+<p>Use the same Wi-Fi or hotspot. For Bluetooth, close the other lighting app and allow Nearby devices.</p>
+<h2><label for="family">Connect by IP</label></h2>
+<select id="family">
+<option value="MAGIC">Magic Home · RGB / RGBW</option>
+<option value="WLED">WLED</option><option value="WIZ">WiZ · colour</option>
+<option value="GOVEE">Govee · LAN control</option><option value="LIFX">LIFX · colour</option>
+<option value="YEELIGHT">Yeelight · LAN control</option><option value="SHELLY">Shelly RGBW2 · Gen 1</option>
+</select>
+<form id="manual" class="row"><input id="ip" type="text" inputmode="url" placeholder="Light IPv4 address" aria-label="Light IP address" maxlength="15" autocomplete="off"><button>Connect</button></form>
+<p id="hint"></p>
+<details id="profiles"><summary>Which lights can I connect?</summary>
+<p><strong>Wi-Fi</strong><br>Magic Home 04, 06, 07, 08, 25 and 33. WLED, WiZ RGB, Govee LAN, LIFX Colour and Yeelight RGB with Music mode. Add Shelly RGBW2 Gen 1 by IP.</p>
+<p><strong>Bluetooth</strong><br>Try LEDnetWF, ELK-BLEDOM or Triones / HappyLighting. Some models use different commands. Check Test mint before starting sync.</p>
+<p><strong>Group control</strong><br>All linked lights share power, brightness and colour. Remove a light to leave it as it is. Phone effects need NixSync open. Sync speed depends on each light.</p>
+<p><strong>Moving colours</strong><br>Chase appears in Effects when every light is a compatible WLED strip. Ordinary + R G B strips show one colour at a time.</p>
+</details></div>
+<div class="pair" id="finish" hidden><button id="unlink">Disconnect all</button><button class="primary" id="done">Done</button></div>
 </section></div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),colors=['#a1ff42','#00e7cc','#279aff','#8b51ff','#ff3989','#ff5129','#ffb327','#ffe4bf'],names=['Lime','Mint','Ocean','Violet','Rose','Coral','Amber','Warm white'];
 let data=JSON.parse(Nix.state()),mode=data.mode,hue=data.hue,src=data.source||0,dominant=data.dominant!==false,found='',pending=0;
 $('speed').value=data.speed??50;$('ip').value=data.ip;$('gain').value=data.gain;$('level').value=data.level;$('compact').checked=data.compact;
+let adding=false,groupKey='',count=0;
+const hints={
+ MAGIC:'Close Magic Home. If you join the strip’s Wi-Fi, stay connected even when Android says “No internet”.',
+ WLED:'Use the local address shown in WLED. Colours apply to the selected segments. WLED uses port 80.',
+ WIZ:'Enable local communication in WiZ. Use a colour model. Very low brightness may be limited.',
+ GOVEE:'Turn on LAN Control in Govee Home. Only some lights offer this switch. Close any other LAN controller.',
+ LIFX:'Use a LIFX colour light on the same network. Multi-zone lights receive one colour across all zones.',
+ YEELIGHT:'Enable LAN Control in Yeelight. The bulb needs Music mode and a direct connection back to your phone.',
+ SHELLY:'Use a Gen 1 RGBW2 already in Color mode with local HTTP control. Password-protected lights are unsupported.'
+};
+$('family').value=data.family||'MAGIC';
+$('family').onchange=()=>{$('hint').textContent=hints[$('family').value]};
+$('family').onchange();
 let tab=data.playing?(src===2?3:2):0,manual=data.colour??0xa1ff42,fx=data.scene??0,other=data.other??0x005aff,timer=0,lastSend=0;
 $('rate').value=data.rate??45;$('light').value=data.light??65;$('soft').checked=!!data.soft;
 const hexCode=v=>'#'+v.toString(16).padStart(6,'0').toUpperCase();
@@ -181,8 +241,10 @@ function hsvPointer(){
 function homeRender(){
  hsvPointer();select('fixed',fixed.indexOf(manual));select('pairs',fixed.indexOf(other));select('choices',fx);
  $('choices').children[13].firstChild.style.background='linear-gradient(120deg,'+hexCode(manual)+','+hexCode(other)+')';
- $('custom').hidden=fx!==13;$('fallback').hidden=fx>=12||!!data.radio;
- $('motionHelp').textContent=fx>=12||$('soft').checked||data.radio?'Keep NixSync open for this phone effect.':'Tap a fade to run it on the controller.';
+ $('custom').hidden=fx!==13;$('fallback').hidden=fx>=12||!data.nativeFades;
+ $('chase').hidden=!data.chase;$('chase').classList.toggle('on',fx===22);
+ $('chase').setAttribute('aria-pressed',fx===22);
+ $('motionHelp').textContent=fx===22?'WLED moves your chosen colour along the strip.':fx>=12||$('soft').checked||!data.nativeFades?'Keep NixSync open for this phone effect.':'Tap a fade to run it on the controller.';
  for(const k of ['light','rate']){$(k+'out').textContent=$(k).value+'%';$(k).style.setProperty('--pct',$(k).value+'%')}
 }
 function transmit(){
@@ -209,6 +271,7 @@ for(let id of ['fixed','pairs'])fixed.forEach((c,i)=>{
  let b=document.createElement('button'),dot=document.createElement('i');b.setAttribute('aria-label',fNames[i]);dot.style.background=hexCode(c);b.append(dot);
  b.onclick=()=>{if(id==='fixed')manual=c;else other=c;adjust(true)};$(id).append(b);
 });
+$('chase').onclick=()=>{fx=22;adjust(true)};
 fxNames.forEach((name,i)=>{
  let b=document.createElement('button'),dot=document.createElement('i');dot.style.background='linear-gradient(125deg,'+fxColors[i]+')';
  b.append(dot,name);b.onclick=()=>{fx=i;adjust(true)};$('choices').append(b);
@@ -245,43 +308,64 @@ function render(){
  $('colorlbl').textContent=mode===1||mode===2?'Starting colour':'Light colour';
  $('name').textContent=names[hue];
  for(const id of ['level','gain','speed']){$(id+'out').textContent=$(id).value+'%';$(id).style.setProperty('--pct',$(id).value+'%')}
- $('explain').textContent=video?'Choose a single app or your whole screen when Android asks. Open the video and the entire strip will follow it.':['Brightness follows the low end of the track.','Strong beats step through seven colours.','Smooth fades speed up as the music gets louder.','The volume controls the glow. Bass adds warmth.','Bass moves the colour from blue to hot pink.','A soft violet and mint wave follows the volume.','Kicks brighten the glow from deep red to amber.','Higher frequencies bring out ice-blue highlights.','Left and right channels blend two shades. Use stereo Device audio.','Beats shift the rainbow, and treble adds motion.'][mode];
+ $('explain').textContent=video?'Choose a single app or your whole screen when Android asks. Open the video and the linked lights will follow it.':['Brightness follows the low end of the track.','Strong beats step through seven colours.','Smooth fades speed up as the music gets louder.','The volume controls the glow. Bass adds warmth.','Bass moves the colour from blue to hot pink.','A soft violet and mint wave follows the volume.','Kicks brighten the glow from deep red to amber.','Higher frequencies bring out ice-blue highlights.','Left and right channels blend two shades. Use stereo Device audio.','Beats shift the rainbow, and treble adds motion.'][mode];
 }
 function refresh(){
  data=JSON.parse(Nix.state());let s=data,ok=s.connected,b=s.busy||s.playing;
- $('device').classList.toggle('yes',ok);$('devtext').textContent=s.retrying?'Reconnecting…':ok?(s.radio?'Bluetooth':'Wi-Fi • RGB'):'Connect strip';
+ let members=s.lamps||[],n=members.length,full=n>=(s.limit||8);
+ let label=n>1?n+' lights':n?members[0].name:'Connect lights';
+ $('device').classList.toggle('yes',ok);$('devtext').textContent=s.retrying?'Retrying…':label;
+ let key=JSON.stringify(members);
+ if(key!==groupKey){
+  groupKey=key;if(n>count||!n)adding=false;
+  if(n>count&&s.ip){$('ip').value=s.ip;$('family').value=s.family||'MAGIC';$('family').onchange()}
+  count=n;
+  if(fx===22&&!s.chase)fx=0;
+  homeRender();$('addr').replaceChildren();
+  members.forEach(m=>{
+   let row=document.createElement('div'),box=document.createElement('div'),title=document.createElement('strong'),desc=document.createElement('small'),dot=document.createElement('i'),btn=document.createElement('button');
+   row.className=m.retry?'split retry':'split';dot.className='dot';
+   title.append(dot,m.name);desc.textContent=(m.retry?'Retrying':m.ble?'Bluetooth':'Wi-Fi')+' · '+m.address;
+   box.append(title,desc);btn.textContent='Remove';btn.setAttribute('aria-label','Remove '+m.name+' '+m.address);btn.onclick=()=>Nix.remove(m.address);
+   row.append(box,btn);$('addr').append(row);
+  });
+  document.querySelector('.sheet').scrollTop=0;
+ }
  let video=src===2,hex='#'+(s.rgb||0).toString(16).padStart(6,'0').toUpperCase();
  $('tag').textContent=s.playing?(s.preview?'Preview only':'Live sync'):video?'Screen preview':'Effect preview';
  $('chip').style.background=video&&s.playing?hex:'';
  $('chiptext').textContent=s.playing?hex:'Ready to share';
- $('readout').textContent=s.playing?(video?hex:s.meter+'% input'):'RGB 33';
+ $('readout').textContent=s.playing?(video?hex:s.meter+'% input'):ok?label:'NixSync V2';
  $('go').classList.toggle('stop',s.playing);
  $('buttonTitle').textContent=s.playing?'Stop sync':ok?'Start sync':'Start preview';
  $('play').setAttribute('d',s.playing?'M5 5H19V19H5Z':'M6 3L21 12 6 21Z');
  $('go').disabled=!s.playing&&(s.busy||Date.now()<pending);
- $('note').textContent=s.retrying?'Restoring the strip connection…':s.note||(video?(ok?'Share your screen to match its colours.':'Preview here or connect your strip first.'):'')||(s.playing?'Listening…':ok?(src===1?'Use speakers so the mic can hear your music.':'Share playback audio, then start your music.'):'Preview on this phone or connect a strip above.');
+ $('note').textContent=s.retrying?'Restoring the light connection…':s.note||(video?(ok?'Share your screen to match its colours.':'Preview here or connect your lights first.'):'')||(s.playing?'Listening…':ok?(src===1?'Use speakers so the mic can hear your music.':'Share playback audio, then start your music.'):'Preview on this phone or connect a light above.');
  for(const btn of $('tabs').children)btn.disabled=s.playing||s.busy;
  $('pOn').disabled=b;$('pOff').disabled=s.busy||s.playing&&s.preview;
  if(tab<2&&!s.playing){
-  $('buttonTitle').textContent=!ok?'Connect strip':tab===0?'Apply colour':'Run effect';
-  $('note').textContent=s.retrying?'Reconnecting…':ok?s.status:'Choose a colour, then connect your strip.';
+  $('buttonTitle').textContent=!ok?'Connect lights':tab===0?'Apply colour':'Run effect';
+  $('note').textContent=s.retrying?'Reconnecting…':ok?s.status:'Choose a colour, then connect your lights.';
  }
- $('testControls').hidden=$('unlink').hidden=$('done').hidden=!ok;
- $('advanced').hidden=!s.radio;$('setup').hidden=s.playing||ok;
- $('addr').textContent=s.radio?'Bluetooth • '+s.address:'Wi-Fi • '+s.address;
+ $('testControls').hidden=$('finish').hidden=!ok;
+ $('intro').hidden=ok;$('sheetTitle').textContent=ok?'Your lights · '+n:'Connect lights';
+ $('unlink').textContent=n>1?'Disconnect all':'Disconnect';
+ $('advanced').hidden=!s.lednet;$('setup').hidden=s.playing||full||ok&&!adding;
+ $('add').hidden=!ok||s.playing||full||adding;
  $('status').textContent=s.playing?'Stop sync to change your connection.':s.status;
  document.querySelectorAll('#source button').forEach(btn=>btn.disabled=s.playing);
- document.querySelectorAll('#setup button,#testControls button,#unlink,#compact').forEach(btn=>btn.disabled=b);
+ document.querySelectorAll('#setup button,#testControls button,#unlink,#compact,#family,#ip,#add').forEach(btn=>btn.disabled=b);
  let list=JSON.stringify(s.items);if(list!==found){found=list;$('found').replaceChildren();s.items.forEach((x,i)=>{
- let btn=document.createElement('button');btn.textContent=x;btn.onclick=()=>Nix.pick(i,'');$('found').append(btn)})}
- $('found').hidden=b||ok;
+ let btn=document.createElement('button');btn.textContent=x;btn.disabled=b;btn.onclick=()=>Nix.pick(i,x,'');$('found').append(btn)})}
+ $('found').hidden=b||full;
 }
 $('go').onclick=()=>{if(tab<2&&!data.playing){if(!data.connected)$('device').click();else transmit();return}if(data.playing){pending=0;Nix.stop()}else{pending=Date.now()+1500;Nix.start(src,!data.connected)}refresh()};
-$('device').onclick=()=>{$('cover').hidden=false;refresh()};
+$('device').onclick=()=>{adding=false;$('cover').hidden=false;refresh();document.querySelector('.sheet').scrollTop=0};
+$('add').onclick=()=>{adding=true;refresh();$('setup').scrollIntoView({block:'nearest'})};
 $('close').onclick=$('done').onclick=()=>{$('cover').hidden=true};
 $('cover').onclick=e=>{if(e.target===$('cover'))$('close').click()};
 $('wifi').onclick=()=>Nix.scan(false);$('ble').onclick=()=>Nix.scan(true);
-$('manual').onsubmit=e=>{e.preventDefault();$('ip').blur();Nix.pick(-1,$('ip').value)};
+$('manual').onsubmit=e=>{e.preventDefault();$('ip').blur();Nix.pick(-1,$('ip').value,$('family').value)};
 ['test','solid','off','unlink','on'].forEach((k,i)=>$(k).onclick=()=>Nix.action(i));
 render();page(tab);setInterval(()=>{if(!document.hidden)refresh()},180);
 const cv=$('scope'),ctx=cv.getContext('2d');let last=0,v=0;

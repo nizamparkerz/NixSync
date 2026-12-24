@@ -3,7 +3,7 @@ package in.nixsync.light;
 import java.net.*;
 import java.io.*;
 
-/** Serialised on Link.io. Status is mandatory on initial connection and reconnect only. */
+/** Serialised on a per-light worker. Status is mandatory on initial connection and reconnect only. */
 final class StripPort implements Closeable {
     interface Dial { Socket open() throws IOException; }
     private final Dial dial;
@@ -54,12 +54,7 @@ final class StripPort implements Closeable {
         }catch(IOException broken){
             recover();
             // Never repeat a persistent colour write on recovery.
-            if(lastCommand!=null){
-                if(lastCommand[0]==0x31){
-                    int rgb=(lastCommand[1]&255)<<16|(lastCommand[2]&255)<<8|(lastCommand[3]&255);
-                    write(Wire.wifi(rgb,false));
-                }else write(lastCommand);
-            }
+            if(lastCommand!=null)write(Wire.transientCommand(lastCommand));
         }
     }
     public void close(){

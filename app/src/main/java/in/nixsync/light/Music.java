@@ -90,7 +90,7 @@ public class Music extends Service {
             int frames=0,prev=-1;
             while(!done&&session==id){
                 if(!preview&&(device==null||!device.active()||device!=Link.current)){
-                    tip="Strip disconnected. Reconnect to resume.";break;
+                    tip="Lights disconnected. Reconnect to resume.";break;
                 }
                 int p=0;while(p<input.length&&!done){
                     int count=rec.read(input,p,input.length-p,AudioRecord.READ_BLOCKING);
@@ -102,7 +102,7 @@ public class Music extends Service {
                 meter=(int)(100*engine.env);
                 if(engine.silent>145)tip=room?"Quiet room. Play music on speakers or raise sensitivity.":"No shared audio. Play a track or try another player.";
                 else if(engine.silent==0)tip=preview?"Preview only • no light connected":room?"Following the room mic":"Following device audio";
-                if(device!=null && ++frames%(device.radio?8:7)==0 && (liveRGB!=prev||frames%112==0)){
+                if(device!=null && ++frames%(device.hasRadio()?8:7)==0 && (liveRGB!=prev||frames%112==0)){
                     device.stream(liveRGB,id);prev=liveRGB;
                 }
             }
@@ -118,10 +118,10 @@ public class Music extends Service {
             running=false;session++;meter=0;
             if(!preview&&Link.connected()){
                 Link l=Link.current;boolean turnOff=offOnStop;
-                Link.io.execute(()->{if(l!=null&&l==Link.current&&!running)try{
+                Link.io.execute(()->{if(l!=null&&l==Link.current&&!running){
                     if(turnOff){l.power(false);Link.status="Light off.";}
                     else {l.paint(Main.steady(),false);Link.status="Saved colour restored.";}
-                }catch(Exception ex){l.problem(ex);}});
+                }});
             }
         }
         if(display!=null){display.close();display=null;}

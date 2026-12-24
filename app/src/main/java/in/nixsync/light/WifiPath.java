@@ -41,7 +41,7 @@ final class WifiPath {
         // A phone hosting a hotspot may expose only the ordinary local route.
         try(DatagramSocket d=new DatagramSocket()){return Wire.discover(d,3);}
     }
-    static Socket connect(Context ctx,String ip)throws IOException{
+    static Socket connect(Context ctx,String ip,java.util.function.IntConsumer model)throws IOException{
         if(!Wire.local(ip))throw new IOException("Enter a private IPv4 address.");
         List<Network> paths=networks(ctx,ip);
         IOException last=null;
@@ -61,14 +61,11 @@ final class WifiPath {
                     InetAddress local=Wire.source(ip);
                     if(local!=null && pass==0)s.bind(new InetSocketAddress(local,0));
                 }
-                String path=bound?"Wi-Fi":"local network";
-                Link.status=(pass==0?"Connecting":"Retrying")+" via "+path+" · "+ip;
                 s.connect(new InetSocketAddress(ip,5577),3000);
                 opened=true;
                 s.setTcpNoDelay(true);
                 s.setSoTimeout(1800);
-                Link.status="Connected via "+path+". Checking RGB status…";
-                Wire.handshake(s);
+                model.accept(Wire.handshake(s));
                 keep=true;
                 return s;
             }catch(Wire.WrongModel e){throw e;}
