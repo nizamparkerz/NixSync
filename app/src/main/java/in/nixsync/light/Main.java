@@ -12,6 +12,7 @@ import java.util.*;
 
 public class Main extends Activity {
     WebView web;
+    Voice voice;
     SharedPreferences prefs;
     boolean pendingMic,pendingPreview,pendingScreen;
     static volatile boolean busy;
@@ -25,6 +26,7 @@ public class Main extends Activity {
     public void onCreate(Bundle b){
         super.onCreate(b);
         prefs=getSharedPreferences("light",MODE_PRIVATE);
+        voice=new Voice(this,b);
         colour=prefs.getInt("colour",0xa1ff42);
         light=prefs.getInt("light",prefs.getInt("brightness",65));
         if(!Music.running){
@@ -53,10 +55,13 @@ public class Main extends Activity {
         }catch(IOException e){throw new IllegalStateException(e);}
     }
     public void onSaveInstanceState(Bundle b){
-        super.onSaveInstanceState(b);b.putBoolean("screen",pendingScreen);b.putBoolean("room",pendingMic);b.putBoolean("preview",pendingPreview);
+        super.onSaveInstanceState(b);b.putBoolean("voicePending",voice.asking);b.putBoolean("screen",pendingScreen);b.putBoolean("room",pendingMic);b.putBoolean("preview",pendingPreview);
     }
-    public void onResume(){super.onResume();Link.visible=true;if(web!=null)web.onResume();}
-    public void onPause(){Link.visible=false;if(web!=null)web.onPause();super.onPause();}
+    protected void onNewIntent(Intent intent){
+        super.onNewIntent(intent);setIntent(intent);voice.launch(intent);
+    }
+    public void onResume(){super.onResume();voice.resume();Link.visible=true;if(web!=null)web.onResume();}
+    public void onPause(){voice.pause();Link.visible=false;if(web!=null)web.onPause();super.onPause();}
     public void onDestroy(){
         if(web!=null){web.removeJavascriptInterface("Nix");web.destroy();}
         if(isFinishing()&&!Music.running)Link.io.execute(()->{
@@ -148,12 +153,14 @@ public class Main extends Activity {
     }
     protected void onActivityResult(int code,int result,Intent data){
         super.onActivityResult(code,result,data);
+        if(code==Voice.REQUEST){voice.returned(result,data);return;}
         if(code==53){if(result==RESULT_OK&&data!=null)launch(data);else Music.tip="Sharing cancelled. Tap Start to try again.";}
     }
     public final class Controls {
         @JavascriptInterface public String state(){
             JSONObject j=new JSONObject();
             try{
+                voice.state(j);
                 Link l=Link.current;boolean ok=l!=null&&l.active();
                 JSONArray list=new JSONArray(),items=new JSONArray();
                 boolean retrying=false,lednet=false;
@@ -175,6 +182,9 @@ public class Main extends Activity {
                     .put("soft",prefs.getBoolean("soft",false)).put("mode",Music.mode).put("gain",Music.gain).put("hue",Music.hue).put("level",Music.brightness);
             }catch(JSONException ignored){}
             return j.toString();
+        }
+        @JavascriptInterface public void voiceControl(int id,boolean enabled){
+            runOnUiThread(()->voice.configure(id,enabled));
         }
         @JavascriptInterface public void scan(boolean bluetooth){runOnUiThread(()->find(bluetooth));}
         @JavascriptInterface public void pick(int index,String ip,String profile){

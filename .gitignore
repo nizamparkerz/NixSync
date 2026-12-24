@@ -11,6 +11,7 @@ captures/
 *.idsig
 *.apk
 !downloads/NixSync-2.0.apk
+!downloads/v3.0/NixSync-3.0.apk
 *.aab
 
 # Signing material and local configuration

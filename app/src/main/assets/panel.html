@@ -127,11 +127,35 @@ header{padding-bottom:12px}#topbar{margin-bottom:12px;gap:8px}#topbar button{fon
 #chase.on{border-color:var(--lime);color:var(--lime)}
 #chase:before{content:"";width:41px;height:8px;background:linear-gradient(90deg,transparent,currentColor);border-radius:20px}
 @media(max-width:365px){.version{display:none}.sheet{padding-left:15px;padding-right:15px}#device{font-size:12px;gap:5px}#setup .pair svg{display:none}}
+#voice svg{color:var(--lime)}
+#voiceShade{position:fixed;inset:0;display:flex;align-items:flex-end;background:#000b;z-index:5}
+body:has(#voiceShade:not([hidden])){overflow:hidden}
+#voiceClose{width:40px;min-height:40px;border-radius:50%;padding:8px}
+#voicePanel .example{padding:15px;background:linear-gradient(110deg,#202d25,#1c232d);border:1px solid #354039;border-radius:18px;margin-top:15px}
+#voicePanel .example p{margin:5px 0 0;color:#bbc3c9;font-size:13px}
+#voicePanel .example strong{font-size:16px;color:#e6ffd0;letter-spacing:-.25px}
+#voicePanel .example .tag{margin:0 0 6px;color:var(--lime)}
+#voicePanel button.full{width:100%;margin-top:12px;min-height:48px}
+#voicePanel .settings{margin-top:16px;border-top:1px solid var(--edge)}
+#voicePanel .setting{padding:13px 0;gap:18px;border-bottom:1px solid var(--edge)}
+#voicePanel .setting span{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+#voicePanel input[type=checkbox]{appearance:none;position:relative;height:26px;width:44px;border-radius:20px;background:#3f434a;flex:none;margin:0}
+#voicePanel input:checked{background:var(--lime)}
+#voicePanel input:before{content:"";position:absolute;top:4px;left:4px;width:18px;height:18px;background:white;border-radius:50%}
+#voicePanel input:checked:before{left:22px;background:#213219}
+#voicePanel input:disabled{opacity:.5}
+#voicePanel .saved{font-size:12px;color:var(--lime)}
+#voicePanel .slim{background:none;color:#ffb6a0;font-size:13px;padding:6px 2px}
+#voiceMessage{color:var(--lime);font-size:13px;margin:10px 0 0}
+#voiceMessage:empty{display:none}
+#voicePanel details{margin-top:5px}
+@media(max-width:350px){#topbar button{padding:6px 3px;font-size:13px;gap:4px}#topbar{gap:6px}}
 </style></head><body>
-<main><header><div class="row logo"><svg viewBox="0 0 26 26"><path d="M2 11v4m5-9v14m6-17v20m6-15v10m5-7v4"/></svg>NixSync <span class="version">V2</span></div>
+<main><header><div class="row logo"><svg viewBox="0 0 26 26"><path d="M2 11v4m5-9v14m6-17v20m6-15v10m5-7v4"/></svg>NixSync <span class="version">V3</span></div>
 <button id="device"><i class="dot"></i><span id="devtext">Connect lights</span><svg viewBox="0 0 24 24" style="width:15px"><path d="m9 6 6 6-6 6"/></svg></button></header>
 <div class="pair" id="topbar">
 <button id="pOn"><svg viewBox="0 0 24 24"><path d="M12 2v9M6.5 5.5a9 9 0 1 0 11 0"/></svg>On</button>
+<button id="voice"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-3 0h6"/></svg>Voice</button>
 <button id="pOff"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>Off</button></div>
 <nav id="tabs"><button>Colour</button><button>Effects</button><button>Music</button><button>Screen</button></nav>
 <div id="home">
@@ -149,7 +173,7 @@ header{padding-bottom:12px}#topbar{margin-bottom:12px;gap:8px}#topbar button{fon
 <div id="ratebox" hidden><label class="split" for="rate">Effect speed<output id="rateout"></output></label><input type="range" id="rate" min="1" max="100"></div>
 <p id="homeHelp">Drag to change the light. Your last colour is saved for next time.</p>
 </div>
-<div id="music" hidden><div class="stage"><canvas id="scope"></canvas><div class="split"><span class="tag" id="tag">Effect preview</span><span class="small" id="readout">NixSync V2</span></div><h1 id="title">Bass pulse</h1></div>
+<div id="music" hidden><div class="stage"><canvas id="scope"></canvas><div class="split"><span class="tag" id="tag">Effect preview</span><span class="small" id="readout">NixSync V3</span></div><h1 id="title">Bass pulse</h1></div>
 <h2 id="sourcehead">Audio source</h2><div class="segment" id="source">
 <button class="on"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>Device audio</button>
 <button><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg>Room mic</button>
@@ -175,6 +199,29 @@ header{padding-bottom:12px}#topbar{margin-bottom:12px;gap:8px}#topbar button{fon
 <p>Stop from the notification or here. Use lower brightness and Soft glow if you prefer gentler changes.</p></details></div>
 </main>
 <footer><div><div id="note"></div><button id="go"><svg viewBox="0 0 24 24"><path id="play" d="M6 3L21 12 6 21Z"/></svg><span id="buttonTitle">Start preview</span></button></div></footer>
+<div id="voiceShade" hidden>
+<section id="voicePanel" class="sheet" role="dialog" aria-modal="true" aria-label="Voice control">
+<div class="split"><h1>Voice control</h1><button id="voiceClose" aria-label="Close voice control"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+<div class="example"><div class="tag">Assistant or Gemini</div>
+<strong>“Hey Google, open NixSync”</strong>
+<p>After setup, wait for the speech prompt. Say “lights off”, “blue at 40 percent” or “sunset”.</p></div>
+<button id="speak" class="full primary"><svg viewBox="0 0 24 24"><path d="M3 11v2m4-6v10m5-14v18m5-14v10m4-6v2"/></svg>Speak now</button>
+<p style="font-size:12px;text-align:center">Your phone’s speech service may process audio online.</p>
+<div id="voiceMessage" role="status"></div>
+<h2 class="split">Voice group <span class="saved" id="voiceCount"></span></h2>
+<p id="voiceExplain"></p>
+<button id="voiceSave" class="full">Set up voice</button>
+<div class="settings" id="voiceOptions" hidden>
+<label class="split setting"><div><strong>Listen on open</strong><span>Ask once when you open NixSync on an unlocked phone, including by tapping its icon.</span></div><input type="checkbox" id="voiceAuto"></label>
+<label class="split setting"><div><strong>Show Nix On and Nix Off</strong><span>Add two launcher icons for instant power control. Other apps can open them too. Try “Hey Google, open Nix Off”.</span></div><input type="checkbox" id="voiceIcons"></label>
+</div>
+<details><summary>Commands and privacy</summary>
+<p>Say one command in English. Try “turn on the lights”, “warm white”, “brighter”, “brightness 25 percent”, “candle” or “stop sync”. A colour or power command ends active sync. Stop Room mic before speaking.</p>
+<p>Google opens the app. Your phone’s speech service then listens for one command and may use the internet. NixSync does not store the recording or transcript. This does not pair your lights with Google Home.</p>
+<p>Launch support depends on your assistant and launcher. If a name is missed, use Speak now. Reconnect and save the group again if a light’s address changes.</p>
+</details>
+<button id="voiceForget" class="slim" hidden>Forget group and disable voice launch</button>
+</section></div>
 <div id="cover" hidden><section class="sheet" role="dialog" aria-label="Connect lights">
 <div class="split"><h1 id="sheetTitle">Connect lights</h1><button id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
 <p id="intro">Add up to eight lights. They’ll follow the same colours, music and screen. Connecting turns them on in your saved colour.</p>
@@ -310,8 +357,36 @@ function render(){
  for(const id of ['level','gain','speed']){$(id+'out').textContent=$(id).value+'%';$(id).style.setProperty('--pct',$(id).value+'%')}
  $('explain').textContent=video?'Choose a single app or your whole screen when Android asks. Open the video and the linked lights will follow it.':['Brightness follows the low end of the track.','Strong beats step through seven colours.','Smooth fades speed up as the music gets louder.','The volume controls the glow. Bass adds warmth.','Bass moves the colour from blue to hot pink.','A soft violet and mint wave follows the volume.','Kicks brighten the glow from deep red to amber.','Higher frequencies bring out ice-blue highlights.','Left and right channels blend two shades. Use stereo Device audio.','Beats shift the rainbow, and treble adds motion.'][mode];
 }
+let voiceEvent=data.voiceEvent||0;
+function voiceRender(s){
+ const saved=s.voiceCount||0, has=!!s.connected, canSpeak=(has||saved)&&!s.busy&&!s.voiceAsking&&!(s.playing&&s.mic);
+ $('voiceCount').textContent=saved?saved+' saved':'No saved lights';
+ $('speak').disabled=!canSpeak;
+ $('voiceMessage').textContent=s.playing&&s.mic?'Stop Room mic to speak a command.':s.voiceMessage||'';
+ $('voiceOptions').hidden=$('voiceForget').hidden=!saved;
+ $('voiceAuto').checked=!!s.voiceAuto;$('voiceIcons').checked=!!s.voiceIcons;
+ $('voiceSave').disabled=s.busy||s.voiceAsking||s.playing;
+ $('voiceSave').textContent=has?(saved?'Replace group with connected lights':'Set up voice'):'Connect lights';
+ $('voiceExplain').textContent=saved?'Commands use connected lights first. If none are connected, NixSync tries your saved group.':has?'Save these lights on this phone and enable one speech prompt each time NixSync opens.':'Connect your lights first. Then return here to set up voice launch.';
+ for(const key of ['voiceAuto','voiceIcons','voiceForget'])$(key).disabled=s.busy||s.voiceAsking;
+}
+$('voice').onclick=()=>{clearTimeout(timer);timer=0;$('voiceShade').hidden=false;$('voicePanel').scrollTop=0;refresh()};
+$('voiceClose').onclick=()=>{$('voiceShade').hidden=true};
+$('voiceShade').onclick=e=>{if(e.target===$('voiceShade'))$('voiceClose').click()};
+$('speak').onclick=()=>Nix.voiceControl(0,true);
+$('voiceSave').onclick=()=>{if(!data.connected){$('voiceClose').click();$('device').click()}else Nix.voiceControl(1,true)};
+$('voiceAuto').onchange=()=>Nix.voiceControl(2,$('voiceAuto').checked);
+$('voiceIcons').onchange=()=>Nix.voiceControl(3,$('voiceIcons').checked);
+$('voiceForget').onclick=()=>Nix.voiceControl(4,false);
 function refresh(){
  data=JSON.parse(Nix.state());let s=data,ok=s.connected,b=s.busy||s.playing;
+ if((s.voiceEvent||0)!==voiceEvent&&!s.busy&&!s.playing){
+  voiceEvent=s.voiceEvent;clearTimeout(timer);timer=0;
+  manual=s.colour;fx=s.scene??0;$('light').value=s.light;
+  $('voiceClose').click();$('cover').hidden=true;page(s.voiceView===1?1:0);return;
+ }
+ $('voice').disabled=!!s.busy;
+ if(!$('voiceShade').hidden)voiceRender(s);
  let members=s.lamps||[],n=members.length,full=n>=(s.limit||8);
  let label=n>1?n+' lights':n?members[0].name:'Connect lights';
  $('device').classList.toggle('yes',ok);$('devtext').textContent=s.retrying?'Retrying…':label;
@@ -329,13 +404,13 @@ function refresh(){
    box.append(title,desc);btn.textContent='Remove';btn.setAttribute('aria-label','Remove '+m.name+' '+m.address);btn.onclick=()=>Nix.remove(m.address);
    row.append(box,btn);$('addr').append(row);
   });
-  document.querySelector('.sheet').scrollTop=0;
+  document.querySelector('#cover .sheet').scrollTop=0;
  }
  let video=src===2,hex='#'+(s.rgb||0).toString(16).padStart(6,'0').toUpperCase();
  $('tag').textContent=s.playing?(s.preview?'Preview only':'Live sync'):video?'Screen preview':'Effect preview';
  $('chip').style.background=video&&s.playing?hex:'';
  $('chiptext').textContent=s.playing?hex:'Ready to share';
- $('readout').textContent=s.playing?(video?hex:s.meter+'% input'):ok?label:'NixSync V2';
+ $('readout').textContent=s.playing?(video?hex:s.meter+'% input'):ok?label:'NixSync V3';
  $('go').classList.toggle('stop',s.playing);
  $('buttonTitle').textContent=s.playing?'Stop sync':ok?'Start sync':'Start preview';
  $('play').setAttribute('d',s.playing?'M5 5H19V19H5Z':'M6 3L21 12 6 21Z');
@@ -360,7 +435,7 @@ function refresh(){
  $('found').hidden=b||full;
 }
 $('go').onclick=()=>{if(tab<2&&!data.playing){if(!data.connected)$('device').click();else transmit();return}if(data.playing){pending=0;Nix.stop()}else{pending=Date.now()+1500;Nix.start(src,!data.connected)}refresh()};
-$('device').onclick=()=>{adding=false;$('cover').hidden=false;refresh();document.querySelector('.sheet').scrollTop=0};
+$('device').onclick=()=>{adding=false;$('cover').hidden=false;refresh();document.querySelector('#cover .sheet').scrollTop=0};
 $('add').onclick=()=>{adding=true;refresh();$('setup').scrollIntoView({block:'nearest'})};
 $('close').onclick=$('done').onclick=()=>{$('cover').hidden=true};
 $('cover').onclick=e=>{if(e.target===$('cover'))$('close').click()};
@@ -370,7 +445,7 @@ $('manual').onsubmit=e=>{e.preventDefault();$('ip').blur();Nix.pick(-1,$('ip').v
 render();page(tab);setInterval(()=>{if(!document.hidden)refresh()},180);
 const cv=$('scope'),ctx=cv.getContext('2d');let last=0,v=0;
 function draw(ms){
- requestAnimationFrame(draw);if(tab<2||ms-last<40||document.hidden||!$('cover').hidden)return;last=ms;
+ requestAnimationFrame(draw);if(tab<2||ms-last<40||document.hidden||!$('cover').hidden||!$('voiceShade').hidden)return;last=ms;
  const w=cv.clientWidth,h=cv.clientHeight,d=Math.min(devicePixelRatio,2),t=ms/1000;
  if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0)}
  ctx.clearRect(0,0,w,h);let c=data.playing?'#'+data.rgb.toString(16).padStart(6,'0'):colors[src===2||mode===1||mode===2?(Math.floor(t*.65)+hue)%7:hue];

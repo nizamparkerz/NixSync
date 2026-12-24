@@ -8,7 +8,7 @@ import android.os.*;
 
 // Audio never leaves this process. The controller receives RGB values only.
 public class Music extends Service {
-    static volatile boolean running,mic,preview,offOnStop,dominant=true;
+    static volatile boolean running,mic,preview,offOnStop,voiceOverride,dominant=true;
     static volatile int source,speed=50;
     private ScreenLight display;
     static volatile int mode=0,hue=0,gain=50,brightness=65,session=0,liveRGB,meter;
@@ -45,7 +45,7 @@ public class Music extends Service {
                 projection.registerCallback(stopCallback,new Handler(Looper.getMainLooper()));
             }
             source=screen?2:room?1:0;
-            offOnStop=false;liveRGB=meter=0;mic=room;preview=i.getBooleanExtra("preview",false);tip=screen?"Waiting for screen colours…":"Listening…";
+            voiceOverride=false;offOnStop=false;liveRGB=meter=0;mic=room;preview=i.getBooleanExtra("preview",false);tip=screen?"Waiting for screen colours…":"Listening…";
             int id=++session;running=true;
             Link device=preview?null:Link.current;
             if(screen){
@@ -116,7 +116,7 @@ public class Music extends Service {
         done=true;
         if(running){
             running=false;session++;meter=0;
-            if(!preview&&Link.connected()){
+            if(!preview&&!voiceOverride&&Link.connected()){
                 Link l=Link.current;boolean turnOff=offOnStop;
                 Link.io.execute(()->{if(l!=null&&l==Link.current&&!running){
                     if(turnOff){l.power(false);Link.status="Light off.";}
