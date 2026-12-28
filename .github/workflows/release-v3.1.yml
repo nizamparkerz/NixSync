@@ -1,0 +1,53 @@
+name: Publish NixSync v3.1
+on:
+  push:
+    branches: [voice-shortcuts-v3.1]
+    paths: ['.github/workflows/release-v3.1.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: github.repository == 'nizamparkerz/NixSync' && github.event.before == '1e25d86b093907d6589e82502b6debb24863d51e'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify signed build and publish its release assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          for asset in NixSync-3.1.apk NixSync-3.1-Installer.zip SHA256SUMS; do
+            gh api "repos/$GH_REPO/contents/downloads/v3.1/$asset?ref=ef1212886ecf931d03c01356d03fc0d07bcc708a" \
+              --jq '.content' | base64 --decode > "$asset"
+          done
+          echo 'd7cff70628fa0368b55e86d19f0a476c755225ac8824ce56922cfaf1938be9bb  NixSync-3.1.apk' | sha256sum -c -
+          echo '1f95b1989e0116b846fd1052df59eee8387e083c61ff4c11b3145fc63c6933ce  NixSync-3.1-Installer.zip' | sha256sum -c -
+          echo '6a0985d8d40b78f16f4ad77599073694c4bcf940f06d5887785c72c4ee4bce6a  SHA256SUMS' | sha256sum -c -
+          sha256sum -c SHA256SUMS
+          if gh release view v3.1 >/dev/null 2>&1; then exit 0; fi
+          if gh api "repos/$GH_REPO/git/ref/tags/v3.1" >/dev/null 2>&1; then
+            echo "Tag v3.1 already exists. Leaving it unchanged."
+            exit 1
+          fi
+          cat > notes.md <<'NOTES'
+          ## One-step Google commands
+
+          **Updating from v3.0 or earlier? Uninstall the old version first.** v3.1 uses a new signing key, so Android will not install it over an older build. You will need to connect your lights again.
+
+          1. Connect your lights, tap **Done**, then choose **Voice → Set up voice**.
+          2. With the phone unlocked, say **“Hey Google, open Glow Off.”** **Glow On**, **Glow Dim** and **Glow Bright** work the same way. NixSync stays closed and its mic stays off.
+
+          Commands now wait for each light to respond, and reopen the saved group once if an idle connection has died.
+
+          To say “Hey Google, turn off light” with a Magic Home light, [link the light to Google Home](https://github.com/nizamparkerz/NixSync/blob/v3.1/README.md#say-hey-google-turn-off-light). NixSync itself does not pair with Google Home.
+
+          The automated tests pass with simulated controllers. The Glow commands have not yet been tested on a phone with Assistant or Gemini, or with physical lights. Requires Android 12 or later.
+
+          [Changelog](https://github.com/nizamparkerz/NixSync/blob/v3.1/CHANGELOG.md) · [Setup guide](https://github.com/nizamparkerz/NixSync/blob/v3.1/README.md#first-connection)
+          NOTES
+          gh release create v3.1 NixSync-3.1.apk NixSync-3.1-Installer.zip SHA256SUMS \
+            --target "ef1212886ecf931d03c01356d03fc0d07bcc708a" --title "NixSync v3.1 | One-step Google commands" --latest --notes-file notes.md
