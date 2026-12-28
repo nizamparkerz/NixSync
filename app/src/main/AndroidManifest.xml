@@ -17,15 +17,32 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <activity-alias android:name=".NixOn" android:label="Nix On"
-            android:targetActivity=".Main" android:enabled="false" android:exported="true">
+        <activity android:name=".Quick" android:exported="false" android:theme="@style/QuickTheme"
+            android:launchMode="singleTask" android:taskAffinity="in.nixsync.light.quick" android:excludeFromRecents="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|uiMode|keyboardHidden"/>
+        <activity-alias android:name=".NixOn" android:label="Glow On"
+            android:targetActivity=".Quick" android:enabled="false" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
-        <activity-alias android:name=".NixOff" android:label="Nix Off"
-            android:targetActivity=".Main" android:enabled="false" android:exported="true">
+        <activity-alias android:name=".NixOff" android:label="Glow Off"
+            android:targetActivity=".Quick" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".NixDim" android:label="Glow Dim"
+            android:targetActivity=".Quick" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".NixBright" android:label="Glow Bright"
+            android:targetActivity=".Quick" android:enabled="false" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>

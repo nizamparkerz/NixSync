@@ -100,8 +100,16 @@ public class ControllerTest {
         test(responded.await(1500,TimeUnit.MILLISECONDS));test(actions.isEmpty());
         release.countDown();
         lights[0].worker.submit(()->{}).get(2,TimeUnit.SECONDS);
+        // Waiting for a lane must not cancel the colour queued before it, even if the lane then closes.
+        CountDownLatch hold=new CountDownLatch(1),flushed=new CountDownLatch(1);
+        lights[0].command(()->{try{hold.await(3,TimeUnit.SECONDS);}catch(InterruptedException e){throw new AssertionError();}});
+        lights[0].frame(()->actions.add(3000));lights[0].after(flushed::countDown);
+        test(flushed.getCount()==1);hold.countDown();
+        test(flushed.await(2,TimeUnit.SECONDS));
+        test(actions.equals(Arrays.asList(0,1,2000,3000)));
         for(Lane lane:lights){lane.close(()->{});lane.frame(()->actions.add(-2));}
-        test(actions.equals(Arrays.asList(0,1,2000)));
+        CountDownLatch late=new CountDownLatch(1);lights[0].after(late::countDown);test(late.getCount()==0);
+        test(actions.equals(Arrays.asList(0,1,2000,3000)));
     }
     public static void main(String[] args)throws Exception{
         ble();magic();formats();lanes();

@@ -21,15 +21,32 @@ NixSync runs on Android 12 and later. It sends lighting commands directly to you
 </p>
 
 <p align="center">
-  <img src="docs/colour.png" width="23%" alt="Colour wheel and brightness controls">
-  <img src="docs/lights.png" width="23%" alt="Magic Home, WLED and ELK-BLEDOM in one group">
-  <img src="docs/music.png" width="23%" alt="Music sync with earphones">
-  <img src="docs/screen.png" width="23%" alt="Screen sync">
+  <img src="https://raw.githubusercontent.com/nizamparkerz/NixSync/v3.0/docs/colour.png" width="23%" alt="Colour wheel and brightness controls">
+  <img src="https://raw.githubusercontent.com/nizamparkerz/NixSync/v3.0/docs/lights.png" width="23%" alt="Magic Home, WLED and ELK-BLEDOM in one group">
+  <img src="https://raw.githubusercontent.com/nizamparkerz/NixSync/v3.0/docs/music.png" width="23%" alt="Music sync with earphones">
+  <img src="https://raw.githubusercontent.com/nizamparkerz/NixSync/v3.0/docs/screen.png" width="23%" alt="Screen sync">
 </p>
 
-## Voice control in v3.0
+## Say “Hey Google, turn off light”
 
-1. [Connect your lights](#first-connection), tap **Done**, then choose **Voice → Set up voice**. This saves the group on your phone and enables **Listen on open**.
+For a Magic Home light, link the light itself to Google Home. NixSync is not involved, and menu names may differ in your version.
+
+1. In Magic Home Pro, add the light to your 2.4 GHz home Wi-Fi. The light’s own Wi-Fi has no internet, so Google cannot reach it there. A phone hotspot with mobile data can work while it is on.
+2. Sign in to an account in Magic Home Pro. In Google Home, choose **Add → Link app or service**, search for **Magic Home WiFi** and sign in with the same account.
+3. In Gemini, turn on **Google Home** under Connected Apps.
+4. In NixSync, find the light again under **Connect lights** and save the voice group again, because its address will have changed.
+
+## One-step Google commands in v3.1
+
+Use these when the light is not linked to Google Home.
+
+1. [Connect your lights](#first-connection), tap **Done**, then choose **Voice → Set up voice**.
+2. Unlock your phone and say **“Hey Google, open Glow Off.”** Use **Glow On**, **Glow Dim** and **Glow Bright** the same way. NixSync stays closed and its mic stays off.
+3. To say **“turn off light”** instead, open Google Home and choose **Automations → Add → Personal**. Use the starter **When I say to my assistant** with “turn off light”, then add the custom action “open Glow Off”. Routine support varies by region and assistant.
+
+## Speech prompt
+
+1. [Connect your lights](#first-connection), tap **Done**, then choose **Voice → Set up voice**. Turn on **Listen on open**.
 2. Unlock your phone and try **“Hey Google, open NixSync.”** When Android shows the speech prompt, say **“blue at 40 percent”**, **“lights off”** or **“sunset”**.
 3. To speak while the app is open, tap **Voice → Speak now**. Stop **Room mic** first. A power or colour command ends active sync.
 
@@ -107,7 +124,7 @@ On a single Magic Home 0x33, choose **Run from phone** and leave NixSync visible
 - Android’s speech service may process voice audio online. NixSync does not store voice recordings or transcripts.
 - Devices receive local discovery, status and lighting commands. Use a trusted local network.
 - Preferences and saved light addresses stay on the phone. Voice commands use connected lights first. If none are connected, NixSync tries the saved group. Use **Voice → Forget group and disable voice launch** to clear the group.
-- The optional **Nix On** and **Nix Off** launcher icons can also be opened by other apps while your phone is unlocked.
+- The optional **Glow** launcher icons can also be opened by other apps while your phone is unlocked.
 
 ## Build and test
 

@@ -4,6 +4,17 @@
 
 Each release includes a signed APK for Android 12 or later. If you download the installer ZIP, extract it and open the APK inside.
 
+## v3.1 · One-step Google commands
+
+- Say **“Hey Google, open Glow Off”**, **Glow On**, **Glow Dim** or **Glow Bright**. The command runs straight away without opening NixSync or its mic. These replace the Nix On and Nix Off icons.
+- **Set up voice** now adds the Glow commands and leaves **Listen on open** as it was. Turn that on separately if you want a speech prompt.
+- NixSync now waits for each light to take a command before reporting it, and reopens the saved group once if an idle connection has died.
+- The speech prompt checks several guesses for a valid command. It does nothing if any guess says not to.
+
+The phone must be unlocked. Google still opens these commands by name. This release does not add Google Home pairing. See the [README](README.md#say-hey-google-turn-off-light) for linking a Magic Home light to Google Home.
+
+v3.1 uses a new signing key. Uninstall the earlier version before installing it, then connect your lights again. The Glow commands have not yet been tested on a phone.
+
 ## [v3.0](https://github.com/nizamparkerz/NixSync/releases/tag/v3.0) · Voice control
 
 - Open **Voice → Speak now** to change power, colour, brightness or effects with one English command. Try “warm white”, “blue at 40 percent”, “candle” or “stop sync”.

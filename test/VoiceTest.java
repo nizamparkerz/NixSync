@@ -30,6 +30,13 @@ final class VoiceTest {
         match("candle","EFFECT/-1/-1/12");
         match("rainbow","EFFECT/-1/-1/0");
         match("northern lights","EFFECT/-1/-1/16");
+        match("resume","ON/-1/-1/-1");
+        match("resume the lights","");
+        for(String[] icon:new String[][]{{"on","ON/-1/-1/-1"},{"off","OFF/-1/-1/-1"},{"dimmer","SET/-1/50/-1"},{"brighter","SET/-1/80/-1"}})match(icon[0],icon[1]);
+        if(VoiceCommand.first(Arrays.asList("nights of","lights off"),65).action!=VoiceCommand.Action.OFF)throw new AssertionError();
+        for(String no:new String[]{"don't turn off","dont turn off","do not turn off","never turn off"})
+            if(VoiceCommand.first(Arrays.asList(no,"turn off"),65)!=null||VoiceCommand.first(Arrays.asList("turn off",no),65)!=null)throw new AssertionError(no);
+        if(VoiceCommand.first(null,65)!=null||VoiceCommand.first(new ArrayList<>(),65)!=null)throw new AssertionError();
         for(String bad:new String[]{"","do not switch the lights on","don't turn off","never off","on and off","-20%","brightness 101%","blue -50","red 120%","don't set it to red","maybe later","192.168.1.1","open url","red and blue","off in 5 minutes","blue or red","hello","45.6 percent"})match(bad,"");
         String saved="MAGIC/10.0.0.1,ELK/AA:BB:CC:11:22:33,MAGIC/10.0.0.1,BAD/10.0.0.6,WLED/8.8.8.8,WLED/notlocal,ELK/10.0.0.8";
         List<VoiceTargets> list=VoiceTargets.read(saved);

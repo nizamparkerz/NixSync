@@ -1,6 +1,7 @@
 package in.nixsync.light;
 
 import java.io.*;
+import java.util.*;
 import java.util.concurrent.*;
 
 /** One stable group identity throughout an audio/screen capture session. */
@@ -66,6 +67,17 @@ final class Link implements Closeable {
     }
     void paint(int c,boolean solid){
         cancelScene();for(Lamp lamp:lamps)lamp.send(c,solid,false,-1);
+    }
+    /** Waits for queued output. Returns how many lights took it. Call from the io thread. */
+    int settle(long millis)throws InterruptedException{
+        Lamp[] all=lamps.toArray(new Lamp[0]);
+        CountDownLatch flushed=new CountDownLatch(all.length);
+        Set<Lamp> done=ConcurrentHashMap.newKeySet();
+        for(Lamp lamp:all)lamp.lane.after(()->{done.add(lamp);flushed.countDown();});
+        flushed.await(millis,TimeUnit.MILLISECONDS);
+        int reached=0;
+        for(Lamp lamp:all)if(done.contains(lamp)&&lamp.active()&&!lamp.retrying)reached++;
+        return reached;
     }
     void stream(int c,int session){
         if(current!=this||session!=Music.session||!Music.running)return;

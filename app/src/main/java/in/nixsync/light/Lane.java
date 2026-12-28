@@ -28,6 +28,10 @@ final class Lane {
         pending=null;
         worker.execute(action);
     }
+    /** Runs once everything already queued has finished, without cancelling a waiting colour. */
+    synchronized void after(Runnable done){
+        if(closed)done.run();else worker.execute(done);
+    }
     synchronized void close(Runnable release){
         if(closed)return;
         closed=true;pending=null;

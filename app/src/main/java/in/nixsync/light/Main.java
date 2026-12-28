@@ -17,6 +17,10 @@ public class Main extends Activity {
     boolean pendingMic,pendingPreview,pendingScreen;
     static volatile boolean busy;
     static volatile int colour=0xa1ff42,light=65;
+    static void load(SharedPreferences prefs){
+        colour=prefs.getInt("colour",0xa1ff42);
+        light=prefs.getInt("light",prefs.getInt("brightness",65));
+    }
     static int steady(){return Signal.scale(colour,light/100.0);}
     static final java.util.concurrent.atomic.AtomicInteger revision=new java.util.concurrent.atomic.AtomicInteger();
 
@@ -27,8 +31,7 @@ public class Main extends Activity {
         super.onCreate(b);
         prefs=getSharedPreferences("light",MODE_PRIVATE);
         voice=new Voice(this,b);
-        colour=prefs.getInt("colour",0xa1ff42);
-        light=prefs.getInt("light",prefs.getInt("brightness",65));
+        load(prefs);
         if(!Music.running){
             Music.source=0;Music.speed=prefs.getInt("speed",50);Music.dominant=prefs.getBoolean("dominant",true);
             Music.mode=prefs.getInt("mode",0); Music.hue=prefs.getInt("hue",0);

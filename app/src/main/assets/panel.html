@@ -203,8 +203,8 @@ body:has(#voiceShade:not([hidden])){overflow:hidden}
 <section id="voicePanel" class="sheet" role="dialog" aria-modal="true" aria-label="Voice control">
 <div class="split"><h1>Voice control</h1><button id="voiceClose" aria-label="Close voice control"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
 <div class="example"><div class="tag">Assistant or Gemini</div>
-<strong>“Hey Google, open NixSync”</strong>
-<p>After setup, wait for the speech prompt. Say “lights off”, “blue at 40 percent” or “sunset”.</p></div>
+<strong>“Hey Google, open Glow Off”</strong>
+<p>After setup, <b>Glow On</b>, <b>Glow Off</b>, <b>Glow Dim</b> and <b>Glow Bright</b> work in one step. The app stays closed and the mic stays off.</p></div>
 <button id="speak" class="full primary"><svg viewBox="0 0 24 24"><path d="M3 11v2m4-6v10m5-14v18m5-14v10m4-6v2"/></svg>Speak now</button>
 <p style="font-size:12px;text-align:center">Your phone’s speech service may process audio online.</p>
 <div id="voiceMessage" role="status"></div>
@@ -212,12 +212,16 @@ body:has(#voiceShade:not([hidden])){overflow:hidden}
 <p id="voiceExplain"></p>
 <button id="voiceSave" class="full">Set up voice</button>
 <div class="settings" id="voiceOptions" hidden>
-<label class="split setting"><div><strong>Listen on open</strong><span>Ask once when you open NixSync on an unlocked phone, including by tapping its icon.</span></div><input type="checkbox" id="voiceAuto"></label>
-<label class="split setting"><div><strong>Show Nix On and Nix Off</strong><span>Add two launcher icons for instant power control. Other apps can open them too. Try “Hey Google, open Nix Off”.</span></div><input type="checkbox" id="voiceIcons"></label>
+<label class="split setting"><div><strong>Listen on open</strong><span>Turn on the mic once each time you open NixSync. Leave this off if you only use the Glow commands.</span></div><input type="checkbox" id="voiceAuto"></label>
+<label class="split setting"><div><strong>Glow commands</strong><span>Add four launcher icons that Google can open by name. Other apps can open them too.</span></div><input type="checkbox" id="voiceIcons"></label>
 </div>
+<details><summary>Say “Hey Google, turn off light” instead</summary>
+<p>Open the <b>Google Home</b> app, then <b>Automations → Add → Personal</b>. Add the starter <b>When I say to my assistant</b> and enter “turn off light”. Add a <b>custom action</b> and enter “open Glow Off”. Save it, then make another for “turn on light” with “open Glow On”.</p>
+<p>Routines vary by region and assistant. If yours ignores the phrase, say “open Glow Off”.</p>
+</details>
 <details><summary>Commands and privacy</summary>
 <p>Say one command in English. Try “turn on the lights”, “warm white”, “brighter”, “brightness 25 percent”, “candle” or “stop sync”. A colour or power command ends active sync. Stop Room mic before speaking.</p>
-<p>Google opens the app. Your phone’s speech service then listens for one command and may use the internet. NixSync does not store the recording or transcript. This does not pair your lights with Google Home.</p>
+<p>The Glow commands never use the mic in NixSync. Speak now and Listen on open use your phone’s speech service, which may use the internet. NixSync does not store the recording or transcript. This does not pair your lights with Google Home.</p>
 <p>Launch support depends on your assistant and launcher. If a name is missed, use Speak now. Reconnect and save the group again if a light’s address changes.</p>
 </details>
 <button id="voiceForget" class="slim" hidden>Forget group and disable voice launch</button>
@@ -367,7 +371,7 @@ function voiceRender(s){
  $('voiceAuto').checked=!!s.voiceAuto;$('voiceIcons').checked=!!s.voiceIcons;
  $('voiceSave').disabled=s.busy||s.voiceAsking||s.playing;
  $('voiceSave').textContent=has?(saved?'Replace group with connected lights':'Set up voice'):'Connect lights';
- $('voiceExplain').textContent=saved?'Commands use connected lights first. If none are connected, NixSync tries your saved group.':has?'Save these lights on this phone and enable one speech prompt each time NixSync opens.':'Connect your lights first. Then return here to set up voice launch.';
+ $('voiceExplain').textContent=saved?'Commands use connected lights first. If none are connected, NixSync tries your saved group.':has?'Save these lights on this phone and add the Glow commands.':'Connect your lights first. Then return here to set up voice launch.';
  for(const key of ['voiceAuto','voiceIcons','voiceForget'])$(key).disabled=s.busy||s.voiceAsking;
 }
 $('voice').onclick=()=>{clearTimeout(timer);timer=0;$('voiceShade').hidden=false;$('voicePanel').scrollTop=0;refresh()};

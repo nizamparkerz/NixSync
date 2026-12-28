@@ -49,6 +49,17 @@ final class VoiceCommand {
     private static VoiceCommand power(boolean on){
         return new VoiceCommand(on?Action.ON:Action.OFF,-1,-1,-1,on?"Lights on":"Lights off");
     }
+    private static final Pattern NEGATIVE=Pattern.compile("\\b(?:not|never|no|cancel|(?:do|wo|ca)n['’]?t)\\b",Pattern.CASE_INSENSITIVE);
+    /** The recogniser ranks its guesses. Take the best command, unless any guess says not to. */
+    static VoiceCommand first(List<String> guesses,int current){
+        if(guesses==null)return null;
+        for(String guess:guesses)if(guess!=null&&NEGATIVE.matcher(guess).find())return null;
+        for(String guess:guesses){
+            VoiceCommand cmd=parse(guess,current);
+            if(cmd!=null)return cmd;
+        }
+        return null;
+    }
     static VoiceCommand parse(String raw,int current){
         if(raw==null||raw.length()>128)return null;
         String s=raw.toLowerCase(Locale.ROOT).trim().replaceAll("[.?!]+$","")
@@ -67,6 +78,7 @@ final class VoiceCommand {
             else if(target.startsWith("to "))s=target;
         }
         s=subject(s.replaceFirst("^(?:make|set|change|show|run|play|start) ",""));
+        if(s.equals("resume"))return power(true);
         if(s.equals("off")||s.equals("on"))return power(s.equals("on"));
         if(s.equals("dim")||s.equals("dimmer")||s.equals("brightness down")||
            s.equals("brighter")||s.equals("brightness up")){
