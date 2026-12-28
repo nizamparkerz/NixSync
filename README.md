@@ -1,7 +1,7 @@
 
 # NixSync
 
-![Version](https://img.shields.io/badge/Version-3.0-blue)
+![Version](https://img.shields.io/badge/Version-3.1-blue)
 ![Android](https://img.shields.io/badge/Android-12%2B-green)
 ![Downloads](https://img.shields.io/github/downloads/nizamparkerz/NixSync/total)
 
@@ -10,7 +10,7 @@ Sync up to **eight RGB lights** with music, movies or a colour you choose. Mix W
 NixSync runs on Android 12 and later. It sends lighting commands directly to your devices over your local network or Bluetooth.
 
 <p align="center">
-  <a href="https://github.com/nizamparkerz/NixSync/releases/download/v3.0/NixSync-3.0.apk">
+  <a href="https://github.com/nizamparkerz/NixSync/releases/download/v3.1/NixSync-3.1.apk">
     <img src="https://img.shields.io/badge/DOWNLOAD%20APK-238636?style=for-the-badge&logo=android&logoColor=white" alt="Download NixSync APK" width="250">
   </a>
 </p>
@@ -19,6 +19,8 @@ NixSync runs on Android 12 and later. It sends lighting commands directly to you
   <a href="https://github.com/nizamparkerz/NixSync/releases"><strong>Releases</strong></a> &nbsp;·&nbsp;
   <a href="CHANGELOG.md"><strong>Changelog</strong></a>
 </p>
+
+**Updating from v3.0 or earlier?** v3.1 uses a new signing key. Uninstall the old version first, then connect your lights again.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/nizamparkerz/NixSync/v3.0/docs/colour.png" width="23%" alt="Colour wheel and brightness controls">
@@ -128,7 +130,7 @@ On a single Magic Home 0x33, choose **Run from phone** and leave NixSync visible
 
 ## Build and test
 
-For the voice build, check out the [v3.0 source](https://github.com/nizamparkerz/NixSync/tree/v3.0) and open the project root in Android Studio. The app code on `main` is v2.0.
+Open the project root in Android Studio. The app code on `main` is v3.1.
 
 ### Requirements
 

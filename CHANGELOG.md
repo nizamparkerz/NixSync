@@ -4,7 +4,7 @@
 
 Each release includes a signed APK for Android 12 or later. If you download the installer ZIP, extract it and open the APK inside.
 
-## v3.1 · One-step Google commands
+## [v3.1](https://github.com/nizamparkerz/NixSync/releases/tag/v3.1) · One-step Google commands
 
 - Say **“Hey Google, open Glow Off”**, **Glow On**, **Glow Dim** or **Glow Bright**. The command runs straight away without opening NixSync or its mic. These replace the Nix On and Nix Off icons.
 - **Set up voice** now adds the Glow commands and leaves **Listen on open** as it was. Turn that on separately if you want a speech prompt.
